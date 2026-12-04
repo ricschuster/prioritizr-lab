@@ -19,6 +19,7 @@ holds solver license lines).
 | `t_tiny_solve.R` | per-solve time of a 3-unit problem for each solver, and a profile of where it goes | T4 |
 | `t_deprecated.R` | calls the defunct stubs that clash in `R/deprecated.R` | T1 |
 | `t_cohon_tolerance.R <tests/testthat>` | reruns the first `calibrate_cohon_penalty()` test and prints the two values its `tolerance = 300` compares | T5 |
+| `t_coverage.R <clean source> <out.rds>` | line coverage of the suite with covr, by file and by language | Line coverage, T3 |
 
 Run the scripts with an installed copy of `e128ed9f` on the library path
 (`R_LIBS=<lib> Rscript <script> ...`), and with the solvers named in the

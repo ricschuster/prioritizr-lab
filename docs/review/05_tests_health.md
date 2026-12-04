@@ -7,12 +7,12 @@ under `tests/` are relative to the package root.
 Environment: R 4.6.1 on WSL2 (Ubuntu), 16 cores, 15 GB RAM. Solver packages
 installed: gurobi, highs, rcbc, cplexAPI, lpsymphony, Rsymphony. Not
 installed: scip. Other Suggests that the tests skip on were all installed
-(prioritizrdata, igraph, ape, slam, vroom, fields). covr was not installed.
+(prioritizrdata, igraph, ape, slam, vroom, fields). Line coverage was
+measured afterwards with covr 4.1.0 (see "Line coverage").
 
 Helper scripts are in `repro/05_tests_health/` (index in its README).
 
-Status: complete as of 2026-12-04, except line coverage (covr not
-installed; see "Coverage").
+Status: complete as of 2026-12-04.
 
 ## Summary of the run
 
@@ -354,9 +354,8 @@ real gaps:
   `problem_names()`, `binary_stack()`,
   `marxan_boundary_data_to_matrix()`.
 
-Line coverage was not measured (covr not installed), so gaps inside
-tested functions, such as the `data = NULL` branch in C7, are only known
-where area 2 found them.
+Line coverage is high (98.6%, see "Line coverage"), so the gaps that
+matter are in what the tests assert, not in which lines they run (T3).
 
 ### T10. Building the package needs every suggested solver, including scip
 
@@ -518,9 +517,36 @@ What different runs would cover:
 | `NOT_CRAN=true`, no solver | 838 (68%) | 472 s |
 | `NOT_CRAN=true`, all solvers except scip (this run) | 1,216 | 1,221 s |
 
+## Line coverage
+
+`covr::package_coverage(type = "tests")` with `NOT_CRAN=true`, on a fresh
+`git archive` of `e128ed9f` (script `t_coverage.R`; about 32 minutes).
+scip was not on the library path, so its wrapper shows 0%.
+
+| scope | lines | covered |
+| --- | --- | --- |
+| R | 11,303 | 98.4% |
+| C++ | 2,197 | 99.4% |
+| total | 13,500 | 98.6% |
+
+191 files are fully covered. Files with the most uncovered lines:
+`R/add_scip_solver.R` (104, solver not installed),
+`R/ConservationProblem-class.R` (20), `R/MultiConservationProblem-class.R`
+(11), `src/rcpp_ferrier_score.cpp` (11), `R/add_feature_contiguity_constraints.R`
+(9), `R/add_separation_constraints.R` (6), `R/add_xor_constraints.R` (6),
+`R/eval_replacement_importance.R` (5).
+
+What this means: with 98.6% of lines executed, most bugs found in areas 1
+to 4 must sit on lines the suite already runs (T3 checks this for the area 2
+correctness findings). Coverage is not the main gap; weak oracles are (T3,
+T5). Line coverage alone would not have flagged the silent wrong-result
+findings.
+
 ## Coverage
 
 What was run:
+
+- Line coverage with covr (above).
 
 - The full test suite (earlier session, same commit, results reused from
   the saved ListReporter output; not rerun).
@@ -548,10 +574,6 @@ What was read:
 
 Not done:
 
-- Line coverage: covr is not installed in this environment, so
-  `covr::package_coverage()` was not run. Worth doing once covr is
-  available, mainly to find untested branches in the R code (the C++ is
-  better covered by area 2's reading).
 - A full suite rerun without the pre-solve `gc()`; the T4 estimate comes
   from four files.
 - Vignette rebuild and the examples step under `NOT_CRAN=true`.
