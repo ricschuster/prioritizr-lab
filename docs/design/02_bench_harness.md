@@ -1,7 +1,8 @@
 # 02 Benchmark and regression harness
 
-Status: draft for Richard's review. No harness code is written until this
-note is agreed.
+Status: draft for Richard's review; his answers of 2026-12-04 to the open
+questions are worked in (see "Decisions from review"). No harness code is
+written until this note is agreed.
 
 Workstream 2 (`00_project_brief.md`) changes prioritizr for speed without
 changing results. This note designs the harness in `bench/` that checks
@@ -110,14 +111,23 @@ form (the sparse matrix as its `i`, `p` and `x` slots, without
 `Matrix::drop0()`, so explicit zeros count) and records a SHA-256 hash of
 the serialised list (`digest`, serialisation version 3).
 
+Each scenario gets one of three verdicts:
+
 - **Identical** (pass): the hashes match.
-- **Different**: the harness then reports which components differ, the
-  number of differing entries and the largest absolute difference. Two
-  diagnostic checks help judge a difference: whether it is only a row or
-  column permutation, and whether every numeric difference is within
-  1e-12 relative. Neither turns a difference into a pass. A change that
-  intends to reorder or reformulate the problem says so in its PR and gets
-  Richard's sign-off, as CLAUDE.md requires.
+- **Equivalent** (pass, flagged): the hashes differ, but the two problems
+  are the same up to a reordering of rows and columns, with every numeric
+  value within 1e-12 relative. The check matches rows and columns by their
+  content (a column by its `obj`, `lb`, `ub`, `vtype` and nonzeros; a row
+  by its `rhs`, `sense`, `row_ids` label and nonzeros, after mapping the
+  columns), not by position. The run summary lists every equivalent
+  scenario and what moved, and the PR says why. A column reorder also
+  needs the solution to map back to the same planning units, which the
+  objective check below covers.
+- **Different** (fail): anything else, including added or removed rows or
+  columns, changed bounds or types, or a numeric change beyond 1e-12. The
+  harness reports which components differ, how many entries, and the
+  largest absolute difference. A change meant to reformulate the problem
+  can only land with Richard's explicit sign-off, as CLAUDE.md requires.
 
 Baseline fingerprints are cached per commit and scenario
 (`bench/results/fingerprints/<sha>/`), so the baseline does not have to be
@@ -126,10 +136,15 @@ recompiled for every candidate.
 ### Objective values
 
 Each scenario solves with the same solver and settings in both versions:
-HiGHS by default (open source, so anyone can rerun it), one thread, a fixed
-seed where the solver accepts one, `gap = 0` and a time limit generous
-enough for the scenario to reach optimality. Level 1 also runs Gurobi when
-a licence is present.
+CBC by default, one thread, a fixed seed where the solver accepts one,
+`gap = 0` and a time limit generous enough for the scenario to reach
+optimality. CBC is what prioritizr ranks first among the open source
+solvers (`add_default_solver()`, after Gurobi and CPLEX) and recommends in
+its vignettes, it was faster than HiGHS and Gurobi at NPLCC 500 m and
+200 m in the 2022
+benchmark, and anyone can rerun it without a licence. Level 1 also runs
+HiGHS and, when a licence is present, Gurobi, so a wrapper change is
+checked against more than one solver.
 
 - Pass: both runs report an optimal status and the objective values agree
   within 1e-6 relative (or 1e-9 absolute near zero). Solvers are not
@@ -150,12 +165,22 @@ attribute) and total `solve()` wall time. Peak memory per stage comes from
 the process's high water mark (`VmHWM` in `/proc/self/status`), with a
 separate process per stage where the stage dominates memory.
 
-- Repeats: level 2 three per version; levels 3 and 4 five per version
-  (three for NPLCC 200 m). Runs alternate baseline and candidate (ABAB...)
-  so drift in machine load hits both.
+- Repeats: five per version at levels 2 and 3; three at level 4, where
+  one NPLCC 200 m run can take many minutes. Runs alternate baseline and
+  candidate (ABAB...) so drift in machine load hits both.
 - Report: median and range per stage, and the ratio of medians. A change
-  counts as faster only if the candidate's slowest run beats the
-  baseline's fastest; otherwise the table says "within noise".
+  counts as faster (or slower) only if the two sets of runs do not
+  overlap: every candidate run beats every baseline run. With five runs
+  each, that happens by chance less than 1% of the time when nothing
+  changed (2 of the 252 equally likely orderings), so it is a safe bar for
+  a public claim, and it needs no assumption about how run times are
+  distributed. With three runs each the chance is 10%, so level 4 results
+  are labelled "indicative". Overlapping runs are reported as "within
+  noise", with both medians.
+- Noise floor: before the first real change, baseline `e128ed9f` is run
+  against itself at levels 2 and 3. It must come out "within noise"
+  everywhere, and its spread tells us how small a speed-up this machine can
+  show.
 - Caveat for T4: removing the pre-solve `gc()` changes what the `runtime`
   attribute and `solve()` wall time include. Both are reported, so the
   gain is shown as it lands for users, not as an artefact of where the
@@ -216,8 +241,9 @@ Rscript bench/run.R --level 2 --baseline e128ed9f --candidate perf/t4-gcfirst
 The run writes `bench/results/<date>_<baseline>_<candidate>/` with a CSV of
 every measured run, a JSON of the environment, and `summary.md` (verdict
 per scenario, timing table). The summary and the fingerprints are
-committed with the PR in this repo that documents the change; raw per-run
-CSVs are committed too when small (under about 1 MB), otherwise kept local.
+always committed, in a PR in this repo for each upstream change, and the
+upstream PR links to them; raw per-run CSVs are committed too when small
+(under about 1 MB), otherwise kept local.
 
 ## Dependencies
 
@@ -236,15 +262,16 @@ stages in separate processes rather than micro-benchmarking expressions.
 3. First change, T4 (`gcFirst = FALSE` in every solver wrapper), on its
    own branch in `../prioritizr`, measured at levels 1 to 3.
 
-## Open questions for Richard
+## Decisions from review
 
-1. Is HiGHS right as the default regression solver, with Gurobi as a
-   second check at level 1 only? Gurobi is faster at level 3 and 4 but
-   needs a licence to rerun.
-2. Exact hash identity for compiled problems, with permutation and 1e-12
-   checks as diagnostics only: strict enough, or too strict for changes
-   that reorder rows on purpose?
-3. Should timing summaries be committed here per change, or only quoted in
-   the upstream PR?
-4. Is "five repeats, ABAB order, slowest candidate beats fastest baseline"
-   the right bar for claiming a speed-up?
+Richard's answers, 2026-12-04:
+
+1. **Solver**: CBC, not HiGHS, as the default regression solver; HiGHS and
+   Gurobi as cross-checks at level 1 (see "Objective values").
+2. **Compiled problem identity**: exact hash identity was too strict. A
+   reordering of rows and columns with values within 1e-12 now passes as
+   "equivalent", flagged in the summary (see "Compiled problem identity").
+3. **Timing results**: committed in this repo for every change.
+4. **Speed-up bar**: left to Claude's judgement. Kept as non-overlapping
+   runs with five repeats per version, with the reasoning and a
+   baseline-against-itself noise floor (see "Timing").
