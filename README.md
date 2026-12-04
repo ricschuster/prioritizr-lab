@@ -6,6 +6,15 @@ systematic conservation prioritization. Package code stays in prioritizr
 itself (cloned at `../prioritizr`); this repo holds the review findings,
 benchmarks, design notes, decisions and handoffs.
 
+## Status: experimental
+
+This is an experiment in using an AI coding assistant to help with package
+maintenance. It is not a replacement for the people who build and maintain
+prioritizr, and it is not an official part of the project. Everything here is
+a draft until a maintainer has checked it. Review findings are leads to
+verify, not verdicts. Nothing moves upstream without the usual human review
+by the package's authors, and the package's direction stays with them.
+
 ## Workstreams
 
 1. Code review (`docs/review/`, plan in `docs/design/01_code_review_plan.md`)
