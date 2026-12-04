@@ -77,6 +77,12 @@ the message names the right old and new function.
 - **Status**: read in the code
 - **Where**: `tests/testthat.R:2`, `:5`
 
+**Verification** (`07_verification.md`, 2026-12-04): the gate is a
+deliberate response to CRAN timing (#251, NEWS 7.2.2). The macOS item does
+not hold and is removed: `setup-r` exports `NOT_CRAN: true`, and a macOS
+CI run shows `[ FAIL 0 | WARN 1 | SKIP 58 | PASS 11784 ]`. The independent
+count found 785 of 1,233 blocks (64%) need no solver or network.
+
 `tests/testthat.R` wraps the whole `test_check()` call in
 `if (identical(Sys.getenv("NOT_CRAN"), "true"))`. So:
 
@@ -87,11 +93,6 @@ the message names the right old and new function.
   and still reports `Status: OK` for the tests step. Only
   `devtools::check()`, `devtools::test()` or an explicit `NOT_CRAN=true`
   run them.
-- The GitHub Actions workflows set `NOT_CRAN: true` for Ubuntu, Windows,
-  Fedora, documentation and coverage, but `R-CMD-check-macos.yaml` does
-  not (its `env:` block at `:27-33` has no `NOT_CRAN`). Unless
-  `r-lib/actions/check-r-package` sets it itself, which I could not check
-  offline, the macOS job runs no tests. Suspected.
 
 This is a deliberate choice (the full suite takes about 27 minutes and
 needs solvers), but it means the 68% of blocks that need no solver and no
@@ -269,6 +270,12 @@ penalty to a few percent.
   `tests/testthat/test_eval_replacement_importance.R:371`,
   `tests/testthat/test_add_highs_solver.R` (12 `skip_on_os("windows")`)
 
+**Verification** (`07_verification.md`, 2026-12-04): holds, overstated.
+Upstream CI installs scip and runs the parallel tests; the gaps are a
+local `devtools::test()` loop (parallel tests skip against an older
+installed copy, reproduced) and 12 of 19 highs blocks skipped on Windows
+CI with no recorded reason.
+
 - **scip**: all 15 blocks skip when scip is not installed. It is not
   installed here, and R CMD build of the vignettes fails without it (T10),
   so the scip wrapper had no test coverage in this review.
@@ -381,6 +388,11 @@ matter are in what the tests assert, not in which lines they run (T3).
 - **Status**: reproduced
 - **Where**: `vignettes/package_overview.Rmd:878-890`; `DESCRIPTION:81`
   (scip in Suggests)
+
+**Verification** (`07_verification.md`, 2026-12-04): holds, overstated.
+Without scip, `R CMD build` fails after 5 min 19 s at the scip chunk.
+Upstream CI is unaffected (`eval = !is_check`); the cost falls on local
+builds.
 
 `R CMD build` re-builds the vignettes, and the `package_overview` chunk
 that demonstrates `add_scip_solver()` has no guard, so the build fails

@@ -242,9 +242,15 @@ definition), guarded for 0.
 
 ### P7. The highs wrapper drops coefficients smaller than 1e-6 without a message
 
-- **Severity**: suspected bug (unexpected result, solver dependent)
+- **Severity**: suspected bug or intended (unexpected result, solver dependent)
 - **Status**: reproduced
 - **Where**: `R/add_highs_solver.R:176-179`
+
+**Verification** (`07_verification.md`, 2026-12-04): real but plausibly
+intended. The rounding is deliberate (a code comment, since #250); the
+suspected problem is that no message is given and that, for costs between
+about 6e-7 and 1.2e-6, the plan changes (highs chose 65 units at true cost
+5.3e-5, gurobi 15 units at 1.28e-5).
 
 Before calling HiGHS, every constraint coefficient and objective
 coefficient with absolute value below 1e-6 is set to 0 and dropped. No

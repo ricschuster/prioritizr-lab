@@ -1,0 +1,7 @@
+suppressMessages(library(prioritizr))
+pu <- data.frame(id = 1:3, cost = c(1, 2, 3), spp = c(1, 1, 1))
+p <- problem(pu, features = "spp", cost_column = "cost") |> add_min_set_objective() |> add_absolute_targets(1) |> add_binary_decisions()
+s <- data.frame(solution_1 = c(1, 1, 0))
+bd <- data.frame(id1 = c(1, 2, 1), id2 = c(2, 3, 3), boundary = c(1, 1, 1))
+print(try(eval_boundary_summary(p, s, data = bd)))
+print(eval_boundary_summary(p, s, data = marxan_boundary_data_to_matrix(NULL, bd)))

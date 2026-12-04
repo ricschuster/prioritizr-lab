@@ -219,9 +219,14 @@ default diagonal matrix (it passes then).
 
 ### C8. `clamp = TRUE` drops the neighbor requirement for locked-in units
 
-- **Severity**: suspected bug or intended behaviour (ask Jeff which)
+- **Severity**: documentation
 - **Status**: reproduced
 - **Where**: `src/rcpp_apply_neighbor_constraints.cpp:67-70`, `:108`
+
+**Verification** (`07_verification.md`, 2026-12-04): real but plausibly
+intended. `NEWS.md:411-416` says `clamp = TRUE` will "not apply this
+constraint to any locked in or locked out planning units". Only the help
+text for `clamp` is silent, so this is a documentation fix.
 
 A connection counts as feasible only if `_lb[curr_i] < 0.5`, that is, only
 if the unit *itself* is not locked in. So with `clamp = TRUE` a locked-in
@@ -364,10 +369,16 @@ the smaller change and matches the documented formulation.
 
 ### C11. Asymmetric connectivity counts the diagonal, which the documented formula does not appear to include
 
-- **Severity**: suspected bug or intended behaviour (ask Jeff which)
+- **Severity**: documentation
 - **Status**: reproduced
 - **Where**: `src/rcpp_apply_asym_connectivity_penalties.cpp:94-97`;
   documented formula `R/add_asym_connectivity_penalties.R:42-51`
+
+**Verification** (`07_verification.md`, 2026-12-04): real but plausibly
+intended. The inherited "Data format" section says diagonal cells "are
+treated as weights which indicate that planning units are more desirable",
+and the tests check this, so only the formula leaves the diagonal out. A
+documentation fix, not a behaviour question for Jeff.
 
 The documented penalty is
 `p * sum_ij X_i D_ij - p * sum_ij X_i X_j D_ij`. For a diagonal entry
@@ -404,10 +415,16 @@ skip diagonal entries in the same-zone branch (or zero them in R).
 
 - **Severity**: suspected bug (unexpected importance scores), pending a check against the
   original C-Plan code
-- **Status**: not reproduced (no authoritative source code found)
+- **Status**: read (shown by algebra; no authoritative source code found)
 - **Where**: `src/rcpp_ferrier_score.cpp:96-103`; the test oracle
   `tests/testthat/helper_ferrier_scores.R` (`internal_calculate_standard_dev`)
   has the same expression, so the tests cannot catch it
+
+**Verification** (`07_verification.md`, 2026-12-04): holds by algebra. The
+code computes `sqrt(Q - (S^2 / n) / n)`, a population standard deviation
+with a misplaced parenthesis: (1, 2, 3, 4, 10) gives 10.68 against 3.16,
+and five equal values give 10, not 0. The reference formula is still not
+found.
 
 The code computes `sqrt(ss - (s^2 / n) / n)`, where `s` and `ss` are the
 (leave-one-out, rescaled) sum and sum of squares of a feature's amounts over
