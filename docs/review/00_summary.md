@@ -27,6 +27,10 @@ direction.
 
 All area files were merged into `main` on 2026-12-04 (PRs #6 to #10).
 
+An independent spot check of 12 randomly drawn findings is in
+[06_spot_check.md](06_spot_check.md): all 12 behaviours were real, 3
+overstated their severity or scope (K8, T3, P15).
+
 ## Overview
 
 The dominant pattern is not crashes but **results that appear wrong and
