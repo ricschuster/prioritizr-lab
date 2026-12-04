@@ -44,7 +44,7 @@ names that function and its replacement) but was given the name
 `add_loglinear_targets`, so it overwrites the first stub. The result
 (`repro/05_tests_health/t_deprecated.R`):
 
-```
+```text
 add_loglinear_targets() ->
    `add_max_features_objective()` is defunct.
    Use `add_max_n_targets_met_objective()` instead.
@@ -214,7 +214,7 @@ are the `calibrate_cohon_penalty()` min set tests. The first ends with
 relative tolerance, so it passes for any `x` up to about 300 times `y`,
 including negative values. Rerunning its body (`t_cohon_tolerance.R`):
 
-```
+```text
 x = 1078.3, y = 507.3, relative difference = 1.13
 expect_equal(2, 1, tolerance = 300) passes: TRUE
 expect_equal(250, 1, tolerance = 300) passes: TRUE
@@ -368,7 +368,7 @@ matter are in what the tests assert, not in which lines they run (T3).
 that demonstrates `add_scip_solver()` has no guard, so the build fails
 without scip after 340 s:
 
-```
+```text
 Error in `add_scip_solver()`:
 ! The scip package must be installed.
 ```
