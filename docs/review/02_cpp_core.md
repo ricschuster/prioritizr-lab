@@ -3,8 +3,8 @@
 Area 2 of `docs/design/01_code_review_plan.md`. Target: prioritizr `main` at
 commit `e128ed9f`. All `file:line` references are at that commit.
 
-Reproduction scripts live with each finding. They were run against a scratch
-install of `e128ed9f` (R 4.6.1, highs solver).
+Reproduction scripts are in `repro/02_cpp_core/` (index in its README). They
+were run against a clean install of `e128ed9f` (R 4.6.1, highs solver).
 
 Status: in progress (paused 2026-12-04). See "Coverage so far" at the end.
 
@@ -342,5 +342,4 @@ Not yet read: `rcpp_apply_max_n_targets_met_objective.cpp`,
 `rcpp_apply_max_wtd_sum_objective.cpp`,
 `rcpp_apply_asym_connectivity_penalties.cpp`, `rcpp_branch_matrix.cpp`,
 `rcpp_ferrier_score.h`, `RcppExports.cpp` (generated). C5 should move after
-C9 when the file is tidied. The reproduction scripts are in the session
-scratchpad and still need copying into this repo next to the findings.
+C9 when the file is tidied.
