@@ -40,9 +40,10 @@ files.
 ## Output
 
 One file per area in `docs/review/` (`01_core_pipeline.md` and so on), each
-finding with: title, severity (bug / risk / perf / maintainability),
-`file:line` at the commit above, the failure scenario, and whether it was
-confirmed by running code. Then `docs/review/00_summary.md` ranks the
+finding with: title, severity (suspected bug / risk / perf /
+maintainability), `file:line` at the commit above, the failure scenario,
+and whether it was reproduced by running code. No finding is called a bug
+until a maintainer agrees (`docs/decisions/0002-no-bug-label-without-maintainer.md`). Then `docs/review/00_summary.md` ranks the
 findings and proposes what becomes an upstream issue.
 
 ## Early note

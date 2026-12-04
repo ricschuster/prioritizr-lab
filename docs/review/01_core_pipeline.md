@@ -3,6 +3,12 @@
 Area 1 of `docs/design/01_code_review_plan.md`. Target: prioritizr `main` at
 commit `e128ed9f`. All `file:line` references are at that commit.
 
+Wording: no finding is called a bug until a prioritizr maintainer agrees.
+"Suspected bug" means the behaviour looks wrong to us against the
+documentation or the formulation; "reproduced" means the behaviour was
+shown by running code, not that it is wrong. See
+`docs/decisions/0002-no-bug-label-without-maintainer.md`.
+
 Environment: R 4.6.1 on WSL2 (Ubuntu), 16 cores, 15 GB RAM. Clean install
 of `e128ed9f`. Solver packages: gurobi 13.0.3, highs 1.14.0.2, rcbc
 0.1.0.9003, cplexAPI 1.4.0, Rsymphony 0.1.33, lpsymphony 1.40.0, and scip
@@ -22,8 +28,8 @@ T4 (`system.time()` runs a full `gc()` in every solver wrapper).
 
 ### P1. Shuffle portfolio uses any `x_list` object it can find, including the user's
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `R/add_shuffle_portfolio.R:156-160`, `:195`
 
 `generate_single_solution()` decides whether it runs on a parallel worker
@@ -55,8 +61,8 @@ that defines `x_list` globally and checks the serial result.
 
 ### P2. Hitting the time limit without a feasible solution returns a non-solution (highs, Rsymphony, lpsymphony, cbc)
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `R/add_highs_solver.R:245-252`;
   `R/add_rsymphony_solver.R:158-160`; `R/add_lpsymphony_solver.R:166-171`;
   `R/add_cbc_solver.R:307-313`; generic check
@@ -119,8 +125,8 @@ with the time limit hint when the check fails.
 
 ### P3. The `objbound` attribute is a copy of `gap`
 
-- **Severity**: bug (wrong output)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong output)
+- **Status**: reproduced
 - **Where**: `R/solve.R:528-530`
 
 `solve_solution_format()` fills `attr(x, "objbound")` from the raw
@@ -143,8 +149,8 @@ highs could also supply it (`info$mip_dual_bound`), it is set to `NA` today
 
 ### P4. Gurobi hierarchical solve attaches each `rel_tol` to the wrong objective when `priority` is not the input order
 
-- **Severity**: bug (wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong result)
+- **Status**: reproduced
 - **Where**: `R/add_gurobi_solver.R:460-469` (`:466`); compare
   `R/Solver-class.R:196-220`
 
@@ -181,8 +187,8 @@ solver.
 
 ### P5. Hierarchical tolerance tightens instead of relaxing when an objective value is negative
 
-- **Severity**: bug (false infeasibility or over-constrained result)
-- **Status**: confirmed
+- **Severity**: suspected bug (false infeasibility or over-constrained result)
+- **Status**: reproduced
 - **Where**: `R/Solver-class.R:214-220`
 
 `default_solve_multiobj()` sets the next constraint's rhs to
@@ -213,8 +219,8 @@ in the other multi-objective approaches (handed to area 4 below).
 
 ### P6. Gurobi pool gaps are relative to the bound, so negative objectives give negative gaps and every pool solution is "OPTIMAL"
 
-- **Severity**: bug (wrong attributes)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong attributes)
+- **Status**: reproduced
 - **Where**: `R/add_gurobi_solver.R:382`, `:398-408`
 
 For the gap, top and extra portfolios each pool solution's gap is computed
@@ -236,8 +242,8 @@ definition), guarded for 0.
 
 ### P7. The highs wrapper silently drops coefficients smaller than 1e-6
 
-- **Severity**: bug (wrong result, solver dependent)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong result, solver dependent)
+- **Status**: reproduced
 - **Where**: `R/add_highs_solver.R:176-179`
 
 Before calling HiGHS, every constraint coefficient and objective
@@ -269,8 +275,8 @@ threshold is still wanted.
 
 ### P8. The scip wrapper reports maximization objectives with the wrong sign
 
-- **Severity**: bug (wrong output)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong output)
+- **Status**: reproduced
 - **Where**: `R/add_scip_solver.R:136-138`, `:214`
 
 For `modelsense == "max"` the wrapper negates the objective and minimizes,
@@ -296,8 +302,8 @@ objective, and area 5 found the scip tests never run (T6).
 
 ### P9. `solve()` fails when the planning unit data already have a `solution_1` column
 
-- **Severity**: bug (error in a common workflow)
-- **Status**: confirmed
+- **Severity**: suspected bug (error in a common workflow)
+- **Status**: reproduced
 - **Where**: `R/planning_unit_solution_format.R:110-124` (several
   solutions), `:219-224` (data.frame), `:254-261` (sf)
 
@@ -322,8 +328,8 @@ columns are replaced and drop them first. Raster output is not affected.
 
 ### P10. Numeric planning units: importance scores report the number of units for units with `NA` cost
 
-- **Severity**: bug (wrong output)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong output)
+- **Status**: reproduced
 - **Where**: `R/planning_unit_solution_format.R:153`; callers
   `R/eval_replacement_importance.R:230`,
   `R/eval_rare_richness_importance.R:143`, `R/eval_rank_importance.R:349`
@@ -356,8 +362,8 @@ function.
 
 ### P11. `solve()` on a multi-objective problem without an approach fails with "attempt to apply non-function"
 
-- **Severity**: bug (wrong error message)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong error message)
+- **Status**: reproduced
 - **Where**: `R/solve.R:381`
 
 The check is `!is.Waiver(a$appraoch)`. The misspelt field does not exist,
@@ -378,8 +384,8 @@ instead of "`multi_problem()` must have an approach".
 
 ### P12. The parallel shuffle portfolio rejects problems that the serial path solves
 
-- **Severity**: bug (error, edge case)
-- **Status**: confirmed
+- **Severity**: suspected bug (error, edge case)
+- **Status**: reproduced
 - **Where**: `R/add_shuffle_portfolio.R:157`, `:195`;
   `R/optimization_problem.R:139`
 
@@ -407,8 +413,8 @@ slips in the same validator (handed over from area 2) are under P18.
 
 ### P13. A single `feature_units` string is recycled by the number of zones, not features
 
-- **Severity**: bug (spurious error, minor)
-- **Status**: confirmed
+- **Severity**: suspected bug (spurious error, minor)
+- **Status**: reproduced
 - **Where**: `R/problem.R:651` (data.frame with `zones()`), `:1180` (sf
   with `zones()`)
 
@@ -428,7 +434,7 @@ both methods.
 ### P14. The SYMPHONY binary clamp recycles a logical index over all columns
 
 - **Severity**: risk
-- **Status**: confirmed (mechanism); not reproduced end to end
+- **Status**: reproduced (mechanism); not reproduced end to end
 - **Where**: `R/add_rsymphony_solver.R:164-196`,
   `R/add_lpsymphony_solver.R:175-207`
 
@@ -459,7 +465,7 @@ using `x$solution[b]` on both sides.
 ### P15. `problem()` builds a dense matrix per zone for features given as columns
 
 - **Severity**: perf
-- **Status**: confirmed (timing)
+- **Status**: reproduced (timing)
 - **Where**: `R/problem.R:700-706` (data.frame), `:1246-1251` (sf)
 
 For features given as column names, each zone's rij matrix is built as
@@ -482,7 +488,7 @@ For workstream 2.
 ### P16. `solve()` repeats work outside the solver
 
 - **Severity**: perf (minor)
-- **Status**: confirmed (timing)
+- **Status**: reproduced (timing)
 - **Where**: `R/solve.R:304-325`; `R/OptimizationProblem-class.R:121-127`;
   `R/run_presolve_check.R:59`; `R/add_cplex_solver.R:134-135`; every
   wrapper's `calculate()`
@@ -524,7 +530,7 @@ exist for this).
 ### P17. Solver wrappers: duplicated code and inconsistent behaviour
 
 - **Severity**: maintainability
-- **Status**: confirmed by reading (status strings confirmed by running)
+- **Status**: read in the code (status strings reproduced by running)
 - **Where**: as listed
 
 The seven wrappers each hand-build the same pieces: argument checks, the
@@ -580,7 +586,7 @@ Workstream 2 can take this together with T4.
 ### P18. Dead code and slips in the core files
 
 - **Severity**: maintainability
-- **Status**: confirmed by reading
+- **Status**: read in the code
 - **Where**: as listed
 
 - `R/optimization_problem.R:121`: `assertthat::noNA(is.na(x$vtype))`
@@ -656,9 +662,9 @@ Workstream 2 can take this together with T4.
 
 | item | disposition |
 | --- | --- |
-| `R/optimization_problem.R:121` `noNA(is.na(...))` | confirmed by reading, no effect; P18 |
-| `R/optimization_problem.R:125` `length(x$number_of_features)` | confirmed by reading, no effect; P18 |
-| `R/optimization_problem.R:139` rejects an empty last row | confirmed user-visible through the parallel shuffle portfolio; P12 |
+| `R/optimization_problem.R:121` `noNA(is.na(...))` | read in the code, no effect; P18 |
+| `R/optimization_problem.R:125` `length(x$number_of_features)` | read in the code, no effect; P18 |
+| `R/optimization_problem.R:139` rejects an empty last row | reproduced as user-visible through the parallel shuffle portfolio; P12 |
 
 ## Handed to area 3 / 4
 

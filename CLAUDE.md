@@ -27,7 +27,7 @@ live task tracker; the latest file in `docs/handoffs/` gives the current state.
 
 Three workstreams, in this order:
 
-1. **Code review** of prioritizr: correctness bugs, maintainability, and
+1. **Code review** of prioritizr: suspected correctness bugs, maintainability, and
    performance hotspots. Findings go in `docs/review/`.
 2. **Performance refactor**: benchmark and regression harness first (in
    `bench/`), then targeted changes, each landing in prioritizr as its own PR.
@@ -77,8 +77,11 @@ Run from `../prioritizr`:
 - Conventional Commits (for example `feat: ...`, `fix: ...`, `docs: ...`).
 - No em dashes in code, comments, docs, commit messages, or user-facing text.
 - Review findings cite `file:line` in prioritizr at a named commit, say how
-  the bug shows up (inputs and the wrong result), and are marked confirmed
-  (reproduced) or suspected.
+  the behaviour shows up (inputs and the result), and are marked
+  reproduced, read (in the code only) or not reproduced.
+- Never call a finding a bug until a prioritizr maintainer agrees: use
+  "suspected bug" or "suspected bug or intended", here and upstream
+  (`docs/decisions/0002-no-bug-label-without-maintainer.md`).
 - Any change that could alter a solution must be shown not to change compiled
   problems or objective values on the regression set in `bench/`.
 - Significant technical or design decisions get an ADR in `docs/decisions/`.

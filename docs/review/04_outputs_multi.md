@@ -3,6 +3,12 @@
 Area 4 of `docs/design/01_code_review_plan.md`. Target: prioritizr `main` at
 commit `e128ed9f`. All `file:line` references are at that commit.
 
+Wording: no finding is called a bug until a prioritizr maintainer agrees.
+"Suspected bug" means the behaviour looks wrong to us against the
+documentation or the formulation; "reproduced" means the behaviour was
+shown by running code, not that it is wrong. See
+`docs/decisions/0002-no-bug-label-without-maintainer.md`.
+
 Environment: R 4.6.1 on WSL2 (Ubuntu), 16 cores, 15 GB RAM. Clean install
 of `e128ed9f` (package version 9.0.1.2). highs for every solve unless a
 script says otherwise; cbc in one script. Matrix 1.7.6, terra 1.9.50,
@@ -28,8 +34,8 @@ order), K13 (line planning units), T5 (loose Cohon test tolerances).
 
 ### M1. Reference point approach: the minimax stage has no effect
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `src/rcpp_convert_ref_point_method.cpp:80-97` (`:84`, `:87`,
   `:93`); called from `R/add_ref_point_approach.R:446-456`; documented
   formula `R/add_ref_point_approach.R:92-96`
@@ -64,9 +70,9 @@ negated). Add a test like the one above where the two stages disagree.
 
 ### M2. `eval_boundary_summary()` and `add_boundary_penalties()` cache different matrices under the same key
 
-- **Severity**: bug (silent wrong result, both in the summary and in the
+- **Severity**: suspected bug (silent wrong result, both in the summary and in the
   solution)
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `R/add_boundary_penalties.R:453-461` (stores the rescaled
   matrix), `:476-479` (reads it); `R/eval_boundary_summary.R:208-214`
   (stores and reads the raw matrix)
@@ -106,8 +112,8 @@ a test that calls the two in both orders.
 
 ### M3. `eval_target_coverage_summary()` reports unmet `=` targets as met
 
-- **Severity**: bug (wrong output)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong output)
+- **Status**: reproduced
 - **Where**: `R/eval_target_coverage_summary.R:448-453` (`:450`)
 
 For sense `"="` the shortfall is set to 0 when
@@ -127,8 +133,8 @@ an `=` target that is not reached.
 
 ### M4. `calibrate_cohon_penalty()` sets the user's penalty to 1
 
-- **Severity**: bug (side effect changes later solves)
-- **Status**: confirmed
+- **Severity**: suspected bug (side effect changes later solves)
+- **Status**: reproduced
 - **Where**: `R/calibrate_cohon_penalty.R:209`, `:212`
 
 The function clones the problem "to ensure no changes made" and then sets
@@ -157,8 +163,8 @@ shared state.
 
 ### M5. `eval_objective_summary()` changes the solver of the objects it is given
 
-- **Severity**: bug (side effect changes later solves)
-- **Status**: confirmed
+- **Severity**: suspected bug (side effect changes later solves)
+- **Status**: reproduced
 - **Where**: `R/eval_objective_summary.R:153-162`; `:131-136`
 
 Two side effects:
@@ -187,8 +193,8 @@ y$clone(deep = TRUE)` in the multi-objective method).
 
 ### M6. `add_ref_point_approach()` rejects argument combinations that its documentation allows
 
-- **Severity**: bug (documented options unusable, internal errors)
-- **Status**: confirmed
+- **Severity**: suspected bug (documented options unusable, internal errors)
+- **Status**: reproduced
 - **Where**: `R/add_ref_point_approach.R:246-252`, `:313`, `:384-393`,
   `:414-426`
 
@@ -220,8 +226,8 @@ it is used for clamping, or skip the clamp when it is not available.
 
 ### M7. Marxan import: `spec.dat` `target` column not recognised, and `prop` plus `target` silently drops targets
 
-- **Severity**: bug (standard Marxan input fails or loses targets)
-- **Status**: confirmed against the prioritizr code; the Marxan
+- **Severity**: suspected bug (standard Marxan input fails or loses targets)
+- **Status**: reproduced in prioritizr; the Marxan
   convention is from the Marxan manual (Serra *et al.* 2020, cited in the
   docs), not from Marxan's source
 - **Where**: `R/validate_marxan_data.R:160-166`;
@@ -255,8 +261,8 @@ Marxan's own rule). At least warn when a `target` column is ignored.
 
 ### M8. Boundary and connectivity data frames with a single shared edge fail
 
-- **Severity**: bug (error on valid input; narrow)
-- **Status**: confirmed
+- **Severity**: suspected bug (error on valid input; narrow)
+- **Status**: reproduced
 - **Where**: `R/internal.R:49-51` (`:50`); callers
   `marxan_boundary_data_to_matrix()`, `marxan_connectivity_data_to_matrix()`,
   `marxan_problem()`, `add_boundary_penalties()` and
@@ -284,8 +290,8 @@ expected matrix (diagonal = self boundary + shared edges).
 
 ### M9. Two error paths pass a function as `call`, so users get an rlang error instead of the intended message
 
-- **Severity**: bug (wrong error message)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong error message)
+- **Status**: reproduced
 - **Where**: `R/eval_target_coverage_summary.R:316`, `:385`;
   `R/eval_ferrier_importance.R:173`
 
@@ -314,8 +320,8 @@ for `call = call` where `call` is not a formal would catch this pattern.
 
 ### M10. `approach_weights_matrix()` keeps rows that give the same problem; all-zero weights reach the solver
 
-- **Severity**: perf (redundant solves) and minor bug
-- **Status**: confirmed
+- **Severity**: perf (redundant solves) and minor suspected bug
+- **Status**: reproduced
 - **Where**: `R/approach_weights_matrix.R:69-75`;
   `R/add_wtd_sum_approach.R:226`, `:279-284`
 
@@ -338,7 +344,7 @@ least one positive weight per row.
 ### M11. `eval_rare_richness_importance()` builds dense matrices of features by units
 
 - **Severity**: perf
-- **Status**: confirmed (timing)
+- **Status**: reproduced (timing)
 - **Where**: `R/eval_rare_richness_importance.R:158-172`
 
 The docs recommend this method for "more than 100,000 planning units".
@@ -364,7 +370,7 @@ sparse product, as in the script.
 ### M12. Marxan import: smaller gaps
 
 - **Severity**: risk
-- **Status**: confirmed for the first item; the others by reading
+- **Status**: reproduced for the first item; the others by reading
 - **Where**: as listed
 
 - Duplicated `(species, pu)` rows in `puvspr.dat` are summed without a
@@ -386,8 +392,8 @@ sparse product, as in the script.
 
 ### M13. Documentation disagrees with the code
 
-- **Severity**: bug (documentation)
-- **Status**: confirmed
+- **Severity**: suspected bug (documentation)
+- **Status**: reproduced
 - **Where**: as listed
 
 - `eval_asym_connectivity_summary()` says the value is "the sum of the
@@ -415,7 +421,7 @@ sparse product, as in the script.
 ### M14. Maintainability
 
 - **Severity**: maintainability
-- **Status**: confirmed by reading
+- **Status**: read in the code
 - **Where**: as listed
 
 - `eval_cost_summary()`, `eval_feature_representation_summary()`,
@@ -451,8 +457,8 @@ sparse product, as in the script.
 
 ### M15. `eval_boundary_summary()` fails on a `multi_problem()`
 
-- **Severity**: bug (error on accepted input)
-- **Status**: confirmed
+- **Severity**: suspected bug (error on accepted input)
+- **Status**: reproduced
 - **Where**: `R/eval_boundary_summary.R:187`, `:209`
 
 The function accepts any `is_generic_conservation_problem()`, but then

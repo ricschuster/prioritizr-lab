@@ -3,6 +3,12 @@
 Area 2 of `docs/design/01_code_review_plan.md`. Target: prioritizr `main` at
 commit `e128ed9f`. All `file:line` references are at that commit.
 
+Wording: no finding is called a bug until a prioritizr maintainer agrees.
+"Suspected bug" means the behaviour looks wrong to us against the
+documentation or the formulation; "reproduced" means the behaviour was
+shown by running code, not that it is wrong. See
+`docs/decisions/0002-no-bug-label-without-maintainer.md`.
+
 Reproduction scripts are in `repro/02_cpp_core/` (index in its README). They
 were run against a clean install of `e128ed9f` (R 4.6.1, highs solver).
 
@@ -12,8 +18,8 @@ Status: complete as of 2026-12-04. See "Coverage" at the end.
 
 ### C1. Appending a constraint picks its row from the last `A_i`, not the row count
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `src/optimization_problem.cpp:295-297` (append),
   `src/optimization_problem.cpp:261-277` (remove)
 
@@ -71,8 +77,8 @@ the same wrong assumption and rejects valid problems whose last row is empty.
 
 ### C2. Expanded formulation offsets objective rows from the last `A_i`
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed for min shortfall; same code in six more objectives
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced for min shortfall; same code in six more objectives
 - **Where**: `src/rcpp_apply_min_shortfall_objective.cpp:25`,
   `rcpp_apply_max_cover_objective.cpp:21`,
   `rcpp_apply_max_n_targets_met_objective.cpp:25`,
@@ -109,8 +115,8 @@ present) for `A_extra_nrow`, as the constraint and penalty code already does.
 
 ### C3. Cuts portfolio forbids far more than the previous solution
 
-- **Severity**: bug (wrong portfolio), pending a check on intent
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong portfolio), pending a check on intent
+- **Status**: reproduced
 - **Where**: `src/rcpp_forbid_solution.cpp:13-16`
 
 The comment says "convert 1s to 1 and 0s to -1", but the code does
@@ -145,7 +151,7 @@ portfolios.
 ### C4. Sized constructor reserves `_rhs` by columns and bounds by rows
 
 - **Severity**: perf (pre-allocation only, no effect on results)
-- **Status**: confirmed by reading
+- **Status**: read in the code
 - **Where**: `src/optimization_problem.h:18`, `:21-22`
 
 `_rhs` (one per row) is reserved with `ncol`; `_lb` and `_ub` (one per
@@ -158,8 +164,8 @@ address space before any data, whatever the problem size.
 
 ### C6. Cost constraints are dropped when the costs sum to zero or less
 
-- **Severity**: bug (silent wrong result, edge case)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result, edge case)
+- **Status**: reproduced
 - **Where**: `src/rcpp_apply_cost_constraints.cpp:24`, `:46`
 
 The constraint row is only added when `total_cost > 1e-15` (or the zone's
@@ -180,8 +186,8 @@ budget the honest answer is infeasible.
 
 ### C7. Knapsack boundary penalties accept a negative penalty when `data` is NULL
 
-- **Severity**: bug (wrong solution)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong solution)
+- **Status**: reproduced
 - **Where**: `R/add_boundary_penalties.R:355-389` (guard),
   `src/rcpp_apply_boundary_penalties2.cpp:163-236` (formulation)
 
@@ -213,8 +219,8 @@ default diagonal matrix (it passes then).
 
 ### C8. `clamp = TRUE` drops the neighbor requirement for locked-in units
 
-- **Severity**: bug or undocumented behavior (ask Jeff which)
-- **Status**: confirmed
+- **Severity**: suspected bug or intended behaviour (ask Jeff which)
+- **Status**: reproduced
 - **Where**: `src/rcpp_apply_neighbor_constraints.cpp:67-70`, `:108`
 
 A connection counts as feasible only if `_lb[curr_i] < 0.5`, that is, only
@@ -240,8 +246,8 @@ the current behavior if it was intended.
 
 ### C9. Contiguity constraints exclude valid connected solutions
 
-- **Severity**: bug (suboptimal solutions, possibly false infeasibility)
-- **Status**: confirmed for `add_contiguity_constraints()`; same
+- **Severity**: suspected bug (suboptimal solutions, possibly false infeasibility)
+- **Status**: reproduced for `add_contiguity_constraints()`; same
   construction in `add_feature_contiguity_constraints()` (suspected)
 - **Where**: `R/add_contiguity_constraints.R:338-339`,
   `src/rcpp_apply_contiguity_constraints.cpp:135-203`;
@@ -292,7 +298,7 @@ patch.
 ### C5. `std::accumulate` with an `int` seed in the multi-objective compiler
 
 - **Severity**: risk
-- **Status**: suspected (not reproduced; needs a very large problem)
+- **Status**: not reproduced (needs a very large problem)
 - **Where**: `src/rcpp_compile_multi_obj_problem.cpp:83`, `:86`, `:88`, `:93`
 
 The seed `0` makes each sum an `int`, so `size_t` counts are narrowed on
@@ -301,8 +307,8 @@ would overflow. Use `std::size_t{0}` as the seed.
 
 ### C10. Budget-limited objectives turn `=` and `<=` targets into hard constraints
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed for `add_max_n_targets_met_objective()`; same
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced for `add_max_n_targets_met_objective()`; same
   construction in max phylo, min shortfall and min largest shortfall
   (by reading)
 - **Where**: `src/rcpp_apply_max_n_targets_met_objective.cpp:35-36`,
@@ -358,8 +364,8 @@ the smaller change and matches the documented formulation.
 
 ### C11. Asymmetric connectivity rewards the diagonal, contrary to its documented formula
 
-- **Severity**: bug or undocumented behavior (ask Jeff which)
-- **Status**: confirmed
+- **Severity**: suspected bug or intended behaviour (ask Jeff which)
+- **Status**: reproduced
 - **Where**: `src/rcpp_apply_asym_connectivity_penalties.cpp:94-97`;
   documented formula `R/add_asym_connectivity_penalties.R:42-51`
 
@@ -396,9 +402,9 @@ skip diagonal entries in the same-zone branch (or zero them in R).
 
 ### C12. Ferrier score standard deviation does not measure spread
 
-- **Severity**: bug (wrong importance scores), pending a check against the
+- **Severity**: suspected bug (wrong importance scores), pending a check against the
   original C-Plan code
-- **Status**: suspected (no authoritative source code found)
+- **Status**: not reproduced (no authoritative source code found)
 - **Where**: `src/rcpp_ferrier_score.cpp:96-103`; the test oracle
   `tests/testthat/helper_ferrier_scores.R` (`internal_calculate_standard_dev`)
   has the same expression, so the tests cannot catch it
@@ -442,8 +448,8 @@ and the test helper and add a test with constant amounts.
 
 ### C13. Min penalties dummy constraint lands on the first target row
 
-- **Severity**: bug (silent wrong result, narrow edge case)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result, narrow edge case)
+- **Status**: reproduced
 - **Where**: `src/rcpp_apply_min_penalties_objective.cpp:80-87` (target rows
   pushed at `:38-45`)
 
@@ -474,7 +480,7 @@ the solver wrappers. Low priority; fix with C1 and C2.
 ### C14. `rcpp_connectivity()` is quadratic in the number of planning units
 
 - **Severity**: perf
-- **Status**: confirmed (timing)
+- **Status**: reproduced (timing)
 - **Where**: `src/rcpp_connectivity.cpp:33-36`; callers
   `R/eval_connectivity_summary.R:303`, `:318`
 
@@ -506,7 +512,7 @@ rule for `z1 != z2`). Good first candidate for the workstream 2 harness.
 ### C15. `rcpp_branch_matrix()` rescans the edge list for every ancestor step
 
 - **Severity**: perf (minor)
-- **Status**: confirmed (timing)
+- **Status**: reproduced (timing)
 - **Where**: `src/rcpp_branch_matrix.cpp:219-235`; callers
   `R/branch_matrix.R:47`, `:63`, used by `add_max_phylo_div_objective()`
   and `add_max_phylo_end_objective()`
@@ -580,7 +586,7 @@ Checked and found no problem:
   at `A_original_nrow - 1` on a `size_t`; with no rows this wraps and the
   first `++` brings it back to 0, which is well defined for unsigned types.
 
-Handed to area 1 (R code, not bugs that change results):
+Handed to area 1 (R code, not findings that change results):
 
 - `R/optimization_problem.R:121`: `assertthat::noNA(is.na(x$vtype))` always
   passes, since `is.na()` never returns `NA`. Should be

@@ -4,6 +4,12 @@ Area 5 of `docs/design/01_code_review_plan.md`. Target: prioritizr `main` at
 commit `e128ed9f`. All `file:line` references are at that commit; paths
 under `tests/` are relative to the package root.
 
+Wording: no finding is called a bug until a prioritizr maintainer agrees.
+"Suspected bug" means the behaviour looks wrong to us against the
+documentation or the formulation; "reproduced" means the behaviour was
+shown by running code, not that it is wrong. See
+`docs/decisions/0002-no-bug-label-without-maintainer.md`.
+
 Environment: R 4.6.1 on WSL2 (Ubuntu), 16 cores, 15 GB RAM. Solver packages
 installed: gurobi, highs, rcbc, cplexAPI, lpsymphony, Rsymphony. Not
 installed: scip. Other Suggests that the tests skip on were all installed
@@ -34,8 +40,8 @@ its time goes.
 
 ### T1. `add_loglinear_targets()` is defined twice; `add_max_features_objective()` is gone
 
-- **Severity**: bug (wrong message for users of removed functions)
-- **Status**: confirmed
+- **Severity**: suspected bug (wrong message for users of removed functions)
+- **Status**: reproduced
 - **Where**: `R/deprecated.R:234-240` and `R/deprecated.R:243-249`;
   documented at `R/deprecated.R:37-39`; NEWS entry `NEWS.md:176-177`
 
@@ -68,7 +74,7 @@ the message names the right old and new function.
 ### T2. `R CMD check` runs no tests unless `NOT_CRAN=true`
 
 - **Severity**: risk
-- **Status**: confirmed by reading
+- **Status**: read in the code
 - **Where**: `tests/testthat.R:2`, `:5`
 
 `tests/testthat.R` wraps the whole `test_check()` call in
@@ -98,10 +104,10 @@ to the handful of slow no-solver blocks so the CRAN run stays short. At the
 least, note in this repo's `CLAUDE.md` that the upstream check gate must be
 run with `NOT_CRAN=true`.
 
-### T3. Test oracles share formulas with the code, so whole classes of bugs pass
+### T3. Test oracles share formulas with the code, so whole classes of errors can pass
 
 - **Severity**: risk
-- **Status**: confirmed (for each C finding below, by reading the tests
+- **Status**: read in the code (for each C finding below, by reading the tests
   that touch the path)
 - **Where**: across `tests/testthat/`; examples below
 
@@ -161,7 +167,7 @@ problems) and would also serve the workstream 2 regression set.
 ### T4. Every solve pays a full garbage collection, which dominates the suite
 
 - **Severity**: perf
-- **Status**: confirmed (timing)
+- **Status**: reproduced (timing)
 - **Where**: `R/add_highs_solver.R:237`, `R/add_gurobi_solver.R:338`,
   `:507`, `R/add_cbc_solver.R:303`, `R/add_cplex_solver.R:165`, `:317`,
   `:322`, `R/add_lpsymphony_solver.R:161`, `R/add_rsymphony_solver.R:153`,
@@ -205,7 +211,7 @@ item for the `bench/` harness.
 ### T5. The slowest tests barely check their result
 
 - **Severity**: risk
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `tests/testthat/test_calibrate_cohon_method.R:69`, `:129-132`
 
 The two slowest blocks in the suite (61 s together, 5% of all test time)
@@ -244,7 +250,7 @@ penalty to a few percent.
 ### T6. Some tests never run, here or in a normal development loop
 
 - **Severity**: risk
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `tests/testthat/test_add_scip_solver.R` (15 skips),
   `tests/testthat/helper_skip.R:65-100`,
   `tests/testthat/test_add_shuffle_portfolio.R:126`,
@@ -281,7 +287,7 @@ the Windows highs skips are still needed.
 ### T7. Duplicated and mislabelled test names
 
 - **Severity**: maintainability
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `tests/testthat/test_assertions_class.R:59`, `:65`;
   `tests/testthat/test_proximity_matrix.R:102`, `:132`;
   `tests/testthat/test_eval_connectivity_summary.R:282`, `:319`;
@@ -302,7 +308,7 @@ keep it that way.
 ### T8. Test hygiene: unseeded randomness and small slips
 
 - **Severity**: maintainability
-- **Status**: confirmed by reading
+- **Status**: read in the code
 - **Where**: as listed
 
 - **Unseeded random data**: 197 blocks draw random numbers (`runif()`,
@@ -332,7 +338,7 @@ keep it that way.
 ### T9. Exported functions with no or thin tests
 
 - **Severity**: maintainability
-- **Status**: confirmed (first pass by name matching)
+- **Status**: reproduced (first pass by name matching)
 - **Where**: `NAMESPACE` against `tests/testthat/`
 
 `t_export_map.R` maps the 201 exported names (functions, S3 and S4
@@ -360,7 +366,7 @@ matter are in what the tests assert, not in which lines they run (T3).
 ### T10. Building the package needs every suggested solver, including scip
 
 - **Severity**: maintainability
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `vignettes/package_overview.Rmd:878-890`; `DESCRIPTION:81`
   (scip in Suggests)
 
@@ -536,10 +542,10 @@ scip was not on the library path, so its wrapper shows 0%.
 (9), `R/add_separation_constraints.R` (6), `R/add_xor_constraints.R` (6),
 `R/eval_replacement_importance.R` (5).
 
-What this means: with 98.6% of lines executed, most bugs found in areas 1
+What this means: with 98.6% of lines executed, most suspected bugs found in areas 1
 to 4 must sit on lines the suite already runs (T3 checks this for the area 2
 correctness findings). Coverage is not the main gap; weak oracles are (T3,
-T5). Line coverage alone would not have flagged the silent wrong-result
+T5). Line coverage alone would not have flagged the apparent wrong-result
 findings.
 
 ## Coverage

@@ -3,6 +3,12 @@
 Area 3 of `docs/design/01_code_review_plan.md`. Target: prioritizr `main` at
 commit `e128ed9f`. All `file:line` references are at that commit.
 
+Wording: no finding is called a bug until a prioritizr maintainer agrees.
+"Suspected bug" means the behaviour looks wrong to us against the
+documentation or the formulation; "reproduced" means the behaviour was
+shown by running code, not that it is wrong. See
+`docs/decisions/0002-no-bug-label-without-maintainer.md`.
+
 Environment: R 4.6.1 on WSL2 (Ubuntu), 16 cores, 15 GB RAM. Clean install
 of `e128ed9f`. highs 1.14.0.2 for every solve; terra 1.9.50, sf 1.1.3,
 exactextractr 0.10.1, Matrix 1.7.6, ape 5.8.1, igraph 2.3.3.
@@ -27,8 +33,8 @@ formulas with the code).
 
 ### K1. Phylogenetic objectives attach each feature to the wrong tip unless the tree lists tips in feature order
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `R/add_max_phylo_div_objective.R:262`, `:265`;
   `R/add_max_phylo_end_objective.R:266`, `:268`, `:298`, `:300`
 
@@ -74,8 +80,8 @@ feature order and a brute-force check.
 
 ### K2. A zero penalty in one zone switches off linear and cost penalties in every zone
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed (compiled objective)
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced (compiled objective)
 - **Where**: `R/add_linear_penalties.R:410`; `R/add_cost_penalties.R:178`
 
 Both penalties apply only `if (min(abs(p)) > 1e-50)`. With multiple zones
@@ -104,8 +110,8 @@ zero penalty.
 
 ### K3. Manual locked and bounded constraints accept status values outside the decision bounds
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `R/add_manual_locked_constraints.R:213-215`,
   `:302-304`; `R/add_manual_bounded_constraints.R:213-221`;
   `src/rcpp_apply_locked_constraints.cpp:13-24`
@@ -139,9 +145,9 @@ decide whether "locked in" should mean `upper_limit` rather than 1.
 
 ### K4. `adjacency_matrix()` on a multi-layer raster drops planning units that are `NA` in any layer
 
-- **Severity**: bug (wrong constraints; can make feasible problems
+- **Severity**: suspected bug (wrong constraints; can make feasible problems
   infeasible)
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `R/adjacency_matrix.R:95-102` (`:97`); used by default in
   `R/add_contiguity_constraints.R:309`,
   `R/add_feature_contiguity_constraints.R:400`,
@@ -175,8 +181,8 @@ Add a zones test where one zone has an `NA` cell that the other does not.
 
 ### K5. Raster `boundary_matrix()` swaps horizontal and vertical edge lengths for non-square cells
 
-- **Severity**: bug (silent wrong result for non-square cells)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result for non-square cells)
+- **Status**: reproduced
 - **Where**: `R/boundary_matrix.R:109-129` (`:113-119`)
 
 The `lr` direction matrix finds left and right neighbours, which share a
@@ -206,8 +212,8 @@ switch. Add a test with non-square cells against the `sf` version.
 
 ### K6. Raster `boundary_matrix()` fails on single-row or single-column rasters
 
-- **Severity**: bug (error)
-- **Status**: confirmed
+- **Severity**: suspected bug (error)
+- **Status**: reproduced
 - **Where**: `R/boundary_matrix.R:120-129`
 
 When one direction has no neighbour pairs, `terra::adjacent()` returns a
@@ -224,8 +230,8 @@ nrow(pairs))`.
 
 ### K7. Contiguity constraints force at least one selected unit in every constrained zone
 
-- **Severity**: bug or undocumented behaviour (ask Jeff which)
-- **Status**: confirmed
+- **Severity**: suspected bug or intended behaviour (ask Jeff which)
+- **Status**: reproduced
 - **Where**: `src/rcpp_apply_contiguity_constraints.cpp:182-203`
   (`:201`); `src/rcpp_apply_feature_contiguity_constraints.cpp:244`
 
@@ -251,8 +257,8 @@ settled together with C9.
 
 ### K8. `spec_interp_absolute_targets()`: a missing cap discards the common absolute target
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `R/spec_interp_absolute_targets.R:351-361` (`:360`);
   `:434`
 
@@ -285,8 +291,8 @@ common absolute target 500 with `common_method = "max"`.
 
 ### K9. `spec_rl_ecosystem_targets()` rejects `criterion_a = "A2b"`
 
-- **Severity**: bug (documented option unusable)
-- **Status**: confirmed
+- **Severity**: suspected bug (documented option unusable)
+- **Status**: reproduced
 - **Where**: `R/spec_rl_ecosystem_targets.R:240-242`
 
 After `toupper()`, `"A2b"` is `"A2B"`. The next line is
@@ -301,8 +307,8 @@ value.
 
 ### K10. `spec_rule_targets()` cannot disable the cap as documented
 
-- **Severity**: bug (documented option unusable)
-- **Status**: confirmed
+- **Severity**: suspected bug (documented option unusable)
+- **Status**: reproduced
 - **Where**: `R/spec_rule_targets.R:293-303`
 
 `cap_area_target` is documented (inherited from `spec_rodrigues_targets()`)
@@ -318,7 +324,7 @@ other methods.
 ### K11. `spec_wilson_targets()` accepts growth rates for which the formula has no meaning
 
 - **Severity**: risk (silent near-zero targets)
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `R/spec_wilson_targets.R:243-265`, `:302-303`
 
 The carrying capacity is `k = (1e5 * s2 * b^2 / 2)^(1 / b)` with
@@ -342,8 +348,8 @@ with a message that explains why.
 
 ### K12. Target method documentation disagrees with the code
 
-- **Severity**: bug (documentation), one suspected threshold error
-- **Status**: confirmed against the code; the IUCN thresholds are from
+- **Severity**: suspected bug (documentation), one suspected threshold error
+- **Status**: reproduced; the IUCN thresholds are from
   memory of the guidelines and marked suspected
 - **Where**: as listed
 
@@ -376,8 +382,8 @@ write tests from the published thresholds rather than from the code (T3).
 
 ### K13. Line planning units get zero for a feature if they cross a single `NA` cell
 
-- **Severity**: bug (silent wrong result)
-- **Status**: confirmed
+- **Severity**: suspected bug (silent wrong result)
+- **Status**: reproduced
 - **Where**: `R/fast_extract.R:98-110` (`na.rm = FALSE` at `:107`);
   `NA` set to 0 at `R/rij_matrix.R:191`
 
@@ -405,7 +411,7 @@ and say in the docs how lines are summarised.
 ### K14. `rij_matrix()`'s `memory` argument does the opposite for rasters, and has a different default for `sf`
 
 - **Severity**: perf / documentation
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `R/rij_matrix.R:113-118`; `:164`
 
 The docs say `memory = TRUE` "prioritizes reduced memory consumption over
@@ -421,8 +427,8 @@ use `memory = NA` in the `sf` method signature.
 
 ### K15. `add_linear_constraints()` rejects feasible constraints with negative data
 
-- **Severity**: bug (false rejection)
-- **Status**: confirmed
+- **Severity**: suspected bug (false rejection)
+- **Status**: reproduced
 - **Where**: `R/add_linear_constraints.R:385-394`
 
 For `sense = ">="` the "even remotely possible" check is
@@ -444,7 +450,7 @@ typo "meet".
 ### K16. Target functions: error paths and a missing range check
 
 - **Severity**: risk (confusing errors, late infeasibility)
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: as listed
 
 - `add_auto_targets()` on a multi-zone problem fails inside
@@ -467,7 +473,7 @@ typo "meet".
 ### K17. Zero-value checks in `problem()` use an absolute tolerance and only look per feature for some inputs (handed over from area 1)
 
 - **Severity**: risk (false warnings, missed warnings)
-- **Status**: confirmed
+- **Status**: reproduced
 - **Where**: `R/standalone-any_nonzero.R:47-50`, `:63-67`;
   `R/problem.R:566-569`, `:694-697`, `:803-805`, `:977-986`
 
@@ -511,7 +517,7 @@ every `problem()` method, and that names the features.
 ### K18. Maintainability: copied validation and dead code across the components
 
 - **Severity**: maintainability
-- **Status**: confirmed by reading
+- **Status**: read in the code
 - **Where**: as listed
 
 - The budget check block (`is.numeric`, `all_finite`, `all_positive`,

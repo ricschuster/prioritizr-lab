@@ -12,7 +12,8 @@ This is an experiment in using an AI coding assistant to help with package
 maintenance. It is not a replacement for the people who build and maintain
 prioritizr, and it is not an official part of the project. Everything here is
 a draft until a maintainer has checked it. Review findings are leads to
-verify, not verdicts. Nothing moves upstream without the usual human review
+verify, not verdicts: none is called a bug until a maintainer agrees it
+is one. Nothing moves upstream without the usual human review
 by the package's authors, and the package's direction stays with them.
 
 ## Workstreams
