@@ -2,53 +2,63 @@
 
 ## What this is
 
-{{One or two sentences: what {{PROJECT_NAME}} is and the problem it addresses.}}
+prioritizr-lab is a private workspace for reviewing, speeding up and possibly
+porting the prioritizr R package (systematic conservation prioritization with
+mixed integer linear programming).
 
-It is {{a teaching tool / an internal tool / a production service / ...}}, not
-{{whatever it is explicitly not}}. The goal is to {{the outcome for the person
-using it}}.
+It is a working area for the maintainer, not part of the package and not a
+fork. The goal is a healthier, faster prioritizr, and a clear answer on
+whether a Python version is worth building.
 
 ## Who it is for
 
-- {{Primary audience or user.}}
-- {{Secondary audience, if any.}}
-
-{{Any assumptions about the audience: technical level, prior knowledge, access
-requirements.}}
+- Richard Schuster, prioritizr maintainer.
+- prioritizr co-authors (Jeffrey Hanson and others), who will review any
+  upstream PR and may read the review and port write-ups.
 
 ## The core idea (one screen)
 
-{{Describe the central loop or workflow in a few sentences, as if explaining it
-to someone seeing the project for the first time. What does the user do, what
-does the system do in response, what do they see change?}}
+prioritizr users build a problem from planning units, features, an objective,
+targets, constraints, penalties, decisions, a portfolio and a solver. Each
+`add_*()` function attaches an R6 object to a `ConservationProblem`.
+`compile()` turns the problem into an `OptimizationProblem` (a sparse MILP
+held in C++ by the `OPTIMIZATIONPROBLEM` class in `src/`), and `solve()` hands
+it to a solver and maps the result back onto the user's spatial data.
 
-## Scope layers (if applicable)
+This project reviews that pipeline end to end, measures where time and memory
+go, improves the slow parts without changing results, and then judges how much
+of the design would carry over to Python.
 
-{{If the project has a staged or layered scope (an MVP plus deeper layers over
-the same core), describe each layer briefly and how they share the same
-underlying engine or model. Delete this section if the project is a single
-flat scope.}}
+## Workstreams
 
-## MVP scope
-
-{{The smallest version that proves the core idea. Enumerate the concrete
-pieces.}}
-
-1.
-2.
-3.
-
-See `docs/design/03_milestones.md` (if present) for the phased plan.
+1. **Code review.** Correctness, maintainability, and performance hotspots,
+   with findings in `docs/review/`. Plan: `01_code_review_plan.md`.
+2. **Performance refactor.** A benchmark and regression harness in `bench/`
+   (realistic problem sizes; raster and sf inputs; zones; connectivity
+   penalties). Baseline timings first, then targeted changes, each one an
+   upstream PR that leaves compiled problems and objective values unchanged.
+3. **Python port exploration.** What maps across (the C++ core, perhaps via
+   pybind11; solver APIs such as gurobipy and highspy; geopandas and rasterio
+   for spatial data), what must be rewritten, and an estimate of effort. A
+   write-up in `docs/design/`, plus at most a throwaway prototype.
 
 ## Explicit non-goals (for now)
 
-- {{What this project is deliberately not trying to be or do, and why.}}
+- No public API changes to prioritizr.
+- No changes to prioritizr's CI, conventions or repo settings from here.
+- No Python package release. A real port gets its own repo and its own
+  decision with the co-authors.
 
 ## Design principles
 
-1. {{A principle that should guide tradeoffs, and why it matters here.}}
-2. {{...}}
+1. **Results must not change.** Users rely on prioritizr for real planning
+   decisions; a faster package that changes solutions is a regression.
+2. **Measure before changing.** Every performance PR cites a benchmark.
+3. **Small upstream PRs.** Easy for co-authors to review, easy to revert.
 
 ## Open questions
 
-- {{Anything still undecided that a reader should know is open, not settled.}}
+- Should the Python exploration be discussed with the co-authors before
+  much time goes into it?
+- Which real-world datasets should the benchmark use (sizes, formats), and
+  can any of them be shared?

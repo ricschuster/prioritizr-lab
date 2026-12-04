@@ -5,55 +5,80 @@ context automatically, so keep it to direction and rules, not a task list.
 
 ## Project name
 
-{{PROJECT_NAME}}
+prioritizr-lab
 
 ## Project purpose
 
-{{One or two paragraphs: what this project is, who it is for, and the core
-idea in plain terms. See `docs/design/00_project_brief.md` for the full
-brief.}}
+A private workspace for improving the prioritizr R package
+(<https://github.com/prioritizr/prioritizr>), which Richard maintains (`cre`)
+with Jeffrey Hanson and other co-authors. prioritizr builds and solves
+systematic conservation planning problems as mixed integer linear programs
+(MILP). This repo holds everything that is not package code: review findings,
+benchmarks, design notes, ADRs and handoffs. See
+`docs/design/00_project_brief.md` for the full brief.
 
 ## Project status
 
-{{Where things stand right now: design, pre-build, MVP in progress, etc., and
-what the next milestone is. Open GitHub issues are the live task tracker;
-`docs/design/03_milestones.md` (if present) is the shape of the plan.}}
+Set up on 2026-12-04. Workstream 1 (code review) is next; the plan is in
+`docs/design/01_code_review_plan.md`. Open GitHub issues in this repo are the
+live task tracker; the latest file in `docs/handoffs/` gives the current state.
 
 ## Scope
 
-{{What this project is, and just as importantly, what it deliberately is NOT.
-Do not expand scope without a design note in `docs/design/` or an ADR in
-`docs/decisions/`.}}
+Three workstreams, in this order:
+
+1. **Code review** of prioritizr: correctness bugs, maintainability, and
+   performance hotspots. Findings go in `docs/review/`.
+2. **Performance refactor**: benchmark and regression harness first (in
+   `bench/`), then targeted changes, each landing in prioritizr as its own PR.
+3. **Python port exploration**: feasibility study only, written up in
+   `docs/design/`. A real port, if it happens, gets its own new repo.
+
+Not in scope: changing prioritizr's public API, its conventions or its CI from
+here; publishing anything to the upstream repo without Richard's say-so.
 
 ## Stack
 
-{{Languages, frameworks, test runner, deployment target, and any hard
-architectural constraints (for example: "business logic stays framework-free
-under `src/core/` so it is unit-testable"). Link to the relevant ADR(s) in
-`docs/decisions/` for the reasoning.}}
+- prioritizr itself: R (R6 classes, roxygen2, testthat 3) with a C++ core via
+  Rcpp/RcppArmadillo in `src/`. Spatial inputs via sf, terra, exactextractr.
+  Solvers: gurobi, highs, rcbc, cplexAPI, lpsymphony, Rsymphony.
+- This repo: Markdown docs, plus R scripts for benchmarks under `bench/`.
+- Local machine (WSL2, 16 cores, 15 GB RAM) has R 4.6.1 with gurobi, highs,
+  rcbc, sf, terra, exactextractr, testthat and devtools installed.
+
+## Where prioritizr lives
+
+The upstream package is cloned as a sibling: `../prioritizr` (from
+`/mnt/c/Claude_Code/prioritizr-lab`). Rules for that clone:
+
+- It uses sparse checkout to exclude the generated pkgdown `docs/` folder,
+  whose case-colliding file names break on `/mnt/c`. Do not undo that.
+- Follow prioritizr's own conventions there: its code style, `NEWS.md`
+  entries, roxygen docs, testthat tests, `.Rbuildignore`, and its
+  `CONTRIBUTING.md`. None of this repo's process files go into it.
+- Read-only during the review. Changes happen on branches, one change per
+  branch, and nothing is pushed upstream or opened as a PR without asking
+  Richard first. Co-authors review upstream PRs.
 
 ## Commands
 
-{{The everyday commands: run, test, lint/typecheck, build. One line each, and
-mark which ones are gates (non-zero exit blocks a merge). Say how long the
-slow ones take and which ones CI skips, so nobody runs a 20 minute suite by
-accident. Fill in once the stack is chosen; `CONTRIBUTING.md` Setup should
-match.}}
+Run from `../prioritizr`:
 
-## Repo structure
-
-{{Optional: a short map of top-level directories, only if it adds real
-orientation beyond exploring the tree. State layering rules here too, such as "`core/` never imports from `ui/`".
-Keep it brief and expect it to drift; when in doubt, explore the tree rather
-than trusting this section.}}
+- Load for interactive work: `Rscript -e 'devtools::load_all()'`
+- Full tests: `Rscript -e 'devtools::test()'` (slow; many tests need a solver)
+- One file: `Rscript -e 'devtools::test(filter = "add_min_set_objective")'`
+- Package check (gate upstream): `R CMD build . && R CMD check --as-cran prioritizr_*.tar.gz`
 
 ## Working rules
 
 - Branch from `main`; one short-lived branch per change. Open a pull request
-  into `main`; CI must pass before merge.
-- Conventional Commits (for example `feat: ...`, `fix: ...`, `chore: ...`,
-  `docs: ...`).
+  into `main`.
+- Conventional Commits (for example `feat: ...`, `fix: ...`, `docs: ...`).
 - No em dashes in code, comments, docs, commit messages, or user-facing text.
+- Review findings cite `file:line` in prioritizr at a named commit, say how
+  the bug shows up (inputs and the wrong result), and are marked confirmed
+  (reproduced) or suspected.
+- Any change that could alter a solution must be shown not to change compiled
+  problems or objective values on the regression set in `bench/`.
 - Significant technical or design decisions get an ADR in `docs/decisions/`.
 - Design notes live in `docs/design/`; session handoffs in `docs/handoffs/`.
-- Keep changes small and focused; update docs when behaviour or design changes.
