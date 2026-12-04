@@ -31,9 +31,9 @@ formulas with the code).
 
 ## Findings
 
-### K1. Phylogenetic objectives attach each feature to the wrong tip unless the tree lists tips in feature order
+### K1. Phylogenetic objectives appear to match each feature to another tip unless the tree lists tips in feature order
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `R/add_max_phylo_div_objective.R:262`, `:265`;
   `R/add_max_phylo_end_objective.R:266`, `:268`, `:298`, `:300`
@@ -80,7 +80,7 @@ feature order and a brute-force check.
 
 ### K2. A zero penalty in one zone switches off linear and cost penalties in every zone
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced (compiled objective)
 - **Where**: `R/add_linear_penalties.R:410`; `R/add_cost_penalties.R:178`
 
@@ -110,7 +110,7 @@ zero penalty.
 
 ### K3. Manual locked and bounded constraints accept status values outside the decision bounds
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `R/add_manual_locked_constraints.R:213-215`,
   `:302-304`; `R/add_manual_bounded_constraints.R:213-221`;
@@ -145,7 +145,7 @@ decide whether "locked in" should mean `upper_limit` rather than 1.
 
 ### K4. `adjacency_matrix()` on a multi-layer raster drops planning units that are `NA` in any layer
 
-- **Severity**: suspected bug (wrong constraints; can make feasible problems
+- **Severity**: suspected bug (unexpected constraints; can make feasible problems
   infeasible)
 - **Status**: reproduced
 - **Where**: `R/adjacency_matrix.R:95-102` (`:97`); used by default in
@@ -181,7 +181,7 @@ Add a zones test where one zone has an `NA` cell that the other does not.
 
 ### K5. Raster `boundary_matrix()` swaps horizontal and vertical edge lengths for non-square cells
 
-- **Severity**: suspected bug (silent wrong result for non-square cells)
+- **Severity**: suspected bug (unexpected result, no warning for non-square cells)
 - **Status**: reproduced
 - **Where**: `R/boundary_matrix.R:109-129` (`:113-119`)
 
@@ -255,9 +255,9 @@ hold some of the feature.
 `x_i <= y`), or document that every constrained zone must be used. To be
 settled together with C9.
 
-### K8. `spec_interp_absolute_targets()`: a missing cap discards the common absolute target
+### K8. `spec_interp_absolute_targets()`: an `NA` cap drops the common absolute target (numeric `NA`) or errors (logical `NA`)
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected targets with a numeric `NA` cap; internal error with a logical `NA`, the form the docs suggest)
 - **Status**: reproduced
 - **Where**: `R/spec_interp_absolute_targets.R:351-361` (`:360`);
   `:434`
@@ -323,7 +323,7 @@ other methods.
 
 ### K11. `spec_wilson_targets()` accepts growth rates for which the formula has no meaning
 
-- **Severity**: risk (silent near-zero targets)
+- **Severity**: risk (near-zero targets without a warning)
 - **Status**: reproduced
 - **Where**: `R/spec_wilson_targets.R:243-265`, `:302-303`
 
@@ -382,7 +382,7 @@ write tests from the published thresholds rather than from the code (T3).
 
 ### K13. Line planning units get zero for a feature if they cross a single `NA` cell
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `R/fast_extract.R:98-110` (`na.rm = FALSE` at `:107`);
   `NA` set to 0 at `R/rij_matrix.R:191`
@@ -408,7 +408,7 @@ that is a modelling choice but is not documented in `rij_matrix()`.
 **Fix direction**: `na.rm = TRUE` for lines (and points need no change),
 and say in the docs how lines are summarised.
 
-### K14. `rij_matrix()`'s `memory` argument does the opposite for rasters, and has a different default for `sf`
+### K14. `rij_matrix()`'s `memory` argument appears reversed for rasters, and has a different default for `sf`
 
 - **Severity**: perf / documentation
 - **Status**: reproduced

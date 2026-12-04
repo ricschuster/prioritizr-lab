@@ -34,7 +34,7 @@ order), K13 (line planning units), T5 (loose Cohon test tolerances).
 
 ### M1. Reference point approach: the minimax stage has no effect
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `src/rcpp_convert_ref_point_method.cpp:80-97` (`:84`, `:87`,
   `:93`); called from `R/add_ref_point_approach.R:446-456`; documented
@@ -70,7 +70,7 @@ negated). Add a test like the one above where the two stages disagree.
 
 ### M2. `eval_boundary_summary()` and `add_boundary_penalties()` cache different matrices under the same key
 
-- **Severity**: suspected bug (silent wrong result, both in the summary and in the
+- **Severity**: suspected bug (unexpected result, no warning, both in the summary and in the
   solution)
 - **Status**: reproduced
 - **Where**: `R/add_boundary_penalties.R:453-461` (stores the rescaled
@@ -112,7 +112,7 @@ a test that calls the two in both orders.
 
 ### M3. `eval_target_coverage_summary()` reports unmet `=` targets as met
 
-- **Severity**: suspected bug (wrong output)
+- **Severity**: suspected bug (unexpected output)
 - **Status**: reproduced
 - **Where**: `R/eval_target_coverage_summary.R:448-453` (`:450`)
 
@@ -224,7 +224,7 @@ solves.
 and `ref_points` is given (recycling the other); compute `worst` whenever
 it is used for clamping, or skip the clamp when it is not available.
 
-### M7. Marxan import: `spec.dat` `target` column not recognised, and `prop` plus `target` silently drops targets
+### M7. Marxan import: `spec.dat` `target` column not recognised, and `prop` plus `target` drops targets without a message
 
 - **Severity**: suspected bug (standard Marxan input fails or loses targets)
 - **Status**: reproduced in prioritizr; the Marxan
@@ -290,7 +290,7 @@ expected matrix (diagonal = self boundary + shared edges).
 
 ### M9. Two error paths pass a function as `call`, so users get an rlang error instead of the intended message
 
-- **Severity**: suspected bug (wrong error message)
+- **Severity**: suspected bug (unhelpful error message)
 - **Status**: reproduced
 - **Where**: `R/eval_target_coverage_summary.R:316`, `:385`;
   `R/eval_ferrier_importance.R:173`

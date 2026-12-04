@@ -28,7 +28,7 @@ T4 (`system.time()` runs a full `gc()` in every solver wrapper).
 
 ### P1. Shuffle portfolio uses any `x_list` object it can find, including the user's
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `R/add_shuffle_portfolio.R:156-160`, `:195`
 
@@ -61,7 +61,7 @@ that defines `x_list` globally and checks the serial result.
 
 ### P2. Hitting the time limit without a feasible solution returns a non-solution (highs, Rsymphony, lpsymphony, cbc)
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `R/add_highs_solver.R:245-252`;
   `R/add_rsymphony_solver.R:158-160`; `R/add_lpsymphony_solver.R:166-171`;
@@ -125,7 +125,7 @@ with the time limit hint when the check fails.
 
 ### P3. The `objbound` attribute is a copy of `gap`
 
-- **Severity**: suspected bug (wrong output)
+- **Severity**: suspected bug (unexpected output)
 - **Status**: reproduced
 - **Where**: `R/solve.R:528-530`
 
@@ -147,9 +147,9 @@ gurobi direct: objval = 1987.399  objbound = 1931.582  mipgap = 0.02808527
 highs could also supply it (`info$mip_dual_bound`), it is set to `NA` today
 (`R/add_highs_solver.R:278`).
 
-### P4. Gurobi hierarchical solve attaches each `rel_tol` to the wrong objective when `priority` is not the input order
+### P4. Gurobi hierarchical solve appears to apply each `rel_tol` to a different objective than documented when `priority` is not the input order
 
-- **Severity**: suspected bug (wrong result)
+- **Severity**: suspected bug (unexpected result)
 - **Status**: reproduced
 - **Where**: `R/add_gurobi_solver.R:460-469` (`:466`); compare
   `R/Solver-class.R:196-220`
@@ -219,7 +219,7 @@ in the other multi-objective approaches (handed to area 4 below).
 
 ### P6. Gurobi pool gaps are relative to the bound, so negative objectives give negative gaps and every pool solution is "OPTIMAL"
 
-- **Severity**: suspected bug (wrong attributes)
+- **Severity**: suspected bug (unexpected attributes)
 - **Status**: reproduced
 - **Where**: `R/add_gurobi_solver.R:382`, `:398-408`
 
@@ -240,9 +240,9 @@ are negative, every one is `<= gap`, and every pool solution is labelled
 **Fix direction**: `abs(objval - objbound) / abs(objval)` (Gurobi's
 definition), guarded for 0.
 
-### P7. The highs wrapper silently drops coefficients smaller than 1e-6
+### P7. The highs wrapper drops coefficients smaller than 1e-6 without a message
 
-- **Severity**: suspected bug (wrong result, solver dependent)
+- **Severity**: suspected bug (unexpected result, solver dependent)
 - **Status**: reproduced
 - **Where**: `R/add_highs_solver.R:176-179`
 
@@ -273,9 +273,9 @@ to the row's largest coefficient) and warn when it removes anything.
 HiGHS has its own small matrix value option (`small_matrix_value`) if a
 threshold is still wanted.
 
-### P8. The scip wrapper reports maximization objectives with the wrong sign
+### P8. The scip wrapper appears to report maximization objectives with the opposite sign
 
-- **Severity**: suspected bug (wrong output)
+- **Severity**: suspected bug (unexpected output)
 - **Status**: reproduced
 - **Where**: `R/add_scip_solver.R:136-138`, `:214`
 
@@ -328,7 +328,7 @@ columns are replaced and drop them first. Raster output is not affected.
 
 ### P10. Numeric planning units: importance scores report the number of units for units with `NA` cost
 
-- **Severity**: suspected bug (wrong output)
+- **Severity**: suspected bug (unexpected output)
 - **Status**: reproduced
 - **Where**: `R/planning_unit_solution_format.R:153`; callers
   `R/eval_replacement_importance.R:230`,
@@ -362,7 +362,7 @@ function.
 
 ### P11. `solve()` on a multi-objective problem without an approach fails with "attempt to apply non-function"
 
-- **Severity**: suspected bug (wrong error message)
+- **Severity**: suspected bug (unhelpful error message)
 - **Status**: reproduced
 - **Where**: `R/solve.R:381`
 
@@ -484,6 +484,15 @@ The comparison build still goes through `as.matrix()` of the feature
 columns, so the gap would be larger with a column-by-column sparse build.
 Peak memory includes the dense transpose (about 320 MB at 400,000 x 100).
 For workstream 2.
+
+**Spot check correction** (`06_spot_check.md`, 2026-12-04): the table
+above sets the whole `problem()` call against the rij build alone, so it
+overstates the gain. Measured for the step itself (50 features, 10%
+nonzero, `repro/06_spot_check/P15.R`): at 1,000,000 planning units the
+dense step peaks at about 1.5 GB against 1.1 GB for a sparse build, and
+takes 0.5 to 2.3 s longer across two runs, out of about 3 s for
+`problem()`. The cost is a constant factor of the input size, not a
+hotspot. Still worth a small PR, with a lower expected payoff.
 
 ### P16. `solve()` repeats work outside the solver
 

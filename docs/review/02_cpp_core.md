@@ -18,7 +18,7 @@ Status: complete as of 2026-12-04. See "Coverage" at the end.
 
 ### C1. Appending a constraint picks its row from the last `A_i`, not the row count
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced
 - **Where**: `src/optimization_problem.cpp:295-297` (append),
   `src/optimization_problem.cpp:261-277` (remove)
@@ -77,7 +77,7 @@ the same wrong assumption and rejects valid problems whose last row is empty.
 
 ### C2. Expanded formulation offsets objective rows from the last `A_i`
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced for min shortfall; same code in six more objectives
 - **Where**: `src/rcpp_apply_min_shortfall_objective.cpp:25`,
   `rcpp_apply_max_cover_objective.cpp:21`,
@@ -115,7 +115,7 @@ present) for `A_extra_nrow`, as the constraint and penalty code already does.
 
 ### C3. Cuts portfolio forbids far more than the previous solution
 
-- **Severity**: suspected bug (wrong portfolio), pending a check on intent
+- **Severity**: suspected bug (unexpected portfolio), pending a check on intent
 - **Status**: reproduced
 - **Where**: `src/rcpp_forbid_solution.cpp:13-16`
 
@@ -164,7 +164,7 @@ address space before any data, whatever the problem size.
 
 ### C6. Cost constraints are dropped when the costs sum to zero or less
 
-- **Severity**: suspected bug (silent wrong result, edge case)
+- **Severity**: suspected bug (unexpected result, no warning, edge case)
 - **Status**: reproduced
 - **Where**: `src/rcpp_apply_cost_constraints.cpp:24`, `:46`
 
@@ -186,7 +186,7 @@ budget the honest answer is infeasible.
 
 ### C7. Knapsack boundary penalties accept a negative penalty when `data` is NULL
 
-- **Severity**: suspected bug (wrong solution)
+- **Severity**: suspected bug (unexpected solution)
 - **Status**: reproduced
 - **Where**: `R/add_boundary_penalties.R:355-389` (guard),
   `src/rcpp_apply_boundary_penalties2.cpp:163-236` (formulation)
@@ -244,7 +244,7 @@ set, relative targets 0.05, binary, highs with `gap = 0`, cell 45 locked in
 clamped to their feasible neighbor count like any other unit, or document
 the current behavior if it was intended.
 
-### C9. Contiguity constraints exclude valid connected solutions
+### C9. Contiguity constraints appear to exclude some connected solutions
 
 - **Severity**: suspected bug (suboptimal solutions, possibly false infeasibility)
 - **Status**: reproduced for `add_contiguity_constraints()`; same
@@ -307,7 +307,7 @@ would overflow. Use `std::size_t{0}` as the seed.
 
 ### C10. Budget-limited objectives turn `=` and `<=` targets into hard constraints
 
-- **Severity**: suspected bug (silent wrong result)
+- **Severity**: suspected bug (unexpected result, no warning)
 - **Status**: reproduced for `add_max_n_targets_met_objective()`; same
   construction in max phylo, min shortfall and min largest shortfall
   (by reading)
@@ -362,7 +362,7 @@ positive amounts; for `=`, both bounds; for `>=` with negative data,
 `sum >= t y + L (1 - y)` with `L` the sum of negative amounts. Rejecting is
 the smaller change and matches the documented formulation.
 
-### C11. Asymmetric connectivity rewards the diagonal, contrary to its documented formula
+### C11. Asymmetric connectivity counts the diagonal, which the documented formula does not appear to include
 
 - **Severity**: suspected bug or intended behaviour (ask Jeff which)
 - **Status**: reproduced
@@ -400,9 +400,9 @@ returns one worth 9.95. The objective gap is exactly `p * sum(D_ii x_i)`
 wanted, document the diagonal term in the formulation section; if not,
 skip diagonal entries in the same-zone branch (or zero them in R).
 
-### C12. Ferrier score standard deviation does not measure spread
+### C12. Ferrier score standard deviation may not measure spread
 
-- **Severity**: suspected bug (wrong importance scores), pending a check against the
+- **Severity**: suspected bug (unexpected importance scores), pending a check against the
   original C-Plan code
 - **Status**: not reproduced (no authoritative source code found)
 - **Where**: `src/rcpp_ferrier_score.cpp:96-103`; the test oracle
@@ -448,7 +448,7 @@ and the test helper and add a test with constant amounts.
 
 ### C13. Min penalties dummy constraint lands on the first target row
 
-- **Severity**: suspected bug (silent wrong result, narrow edge case)
+- **Severity**: suspected bug (unexpected result, no warning, narrow edge case)
 - **Status**: reproduced
 - **Where**: `src/rcpp_apply_min_penalties_objective.cpp:80-87` (target rows
   pushed at `:38-45`)

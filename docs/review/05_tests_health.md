@@ -40,7 +40,7 @@ its time goes.
 
 ### T1. `add_loglinear_targets()` is defined twice; `add_max_features_objective()` is gone
 
-- **Severity**: suspected bug (wrong message for users of removed functions)
+- **Severity**: suspected bug (misleading message for users of removed functions)
 - **Status**: reproduced
 - **Where**: `R/deprecated.R:234-240` and `R/deprecated.R:243-249`;
   documented at `R/deprecated.R:37-39`; NEWS entry `NEWS.md:176-177`
@@ -104,7 +104,7 @@ to the handful of slow no-solver blocks so the CRAN run stays short. At the
 least, note in this repo's `CLAUDE.md` that the upstream check gate must be
 run with `NOT_CRAN=true`.
 
-### T3. Test oracles share formulas with the code, so whole classes of errors can pass
+### T3. Compile tests share formulas with the code, and no test checks optimality by brute force
 
 - **Severity**: risk
 - **Status**: read in the code (for each C finding below, by reading the tests
@@ -121,8 +121,11 @@ forms:
    formulation is right.
 2. **Solve tests**: solve a small problem and check that targets are met,
    that the result has the right class, or that the solution has a
-   property (contiguous, distinct from the last). Few check that the
-   solution is optimal.
+   property (contiguous, distinct from the last). Many solve tests in the
+   objective files do compare with a small hand-worked expected solution,
+   which is an independent check of optimality on that case; the
+   connectivity, neighbor and boundary penalty files have none (see the
+   spot check note below).
 3. **Reference helpers** in `helper_*.R` that re-implement a calculation,
    sometimes by porting the C++.
 
@@ -163,6 +166,15 @@ covering each objective, the zero-feature and negative-data cases, and
 binding non-`>=` targets. Reference helpers should be written from the
 documented formula, not ported from the C++. These tests are cheap (tiny
 problems) and would also serve the workstream 2 regression set.
+
+**Spot check correction** (`06_spot_check.md`, 2026-12-04): an
+independent recount over the 31 `test_add_*{objective,constraints,penalties}.R`
+files found about 126 checks against hand-worked expected solutions,
+concentrated in the objective files, so this finding overstated the gap
+for objectives. It applies fully to 12 of the 31 files, including every
+connectivity, neighbor and boundary penalty file, whose solve tests check
+only properties of the result (single patch, distinct zones). No
+brute-force test exists anywhere, as stated above.
 
 ### T4. Every solve pays a full garbage collection, which dominates the suite
 
