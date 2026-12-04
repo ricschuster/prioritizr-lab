@@ -6,7 +6,7 @@ commit `e128ed9f`. All `file:line` references are at that commit.
 Reproduction scripts are in `repro/02_cpp_core/` (index in its README). They
 were run against a clean install of `e128ed9f` (R 4.6.1, highs solver).
 
-Status: in progress (paused 2026-12-04). See "Coverage so far" at the end.
+Status: complete as of 2026-12-04. See "Coverage" at the end.
 
 ## Findings
 
@@ -299,19 +299,262 @@ The seed `0` makes each sum an `int`, so `size_t` counts are narrowed on
 every addition. Total nonzeros above 2^31 across the constituent problems
 would overflow. Use `std::size_t{0}` as the seed.
 
-## Coverage so far
+### C10. Budget-limited objectives turn `=` and `<=` targets into hard constraints
 
-Read: `optimization_problem.{h,cpp}`, `functions.{h,cpp}`, `package.h`,
-`rcpp_add_rij_data.cpp`, `rcpp_apply_decisions.cpp`,
-`rcpp_add_zones_constraints.cpp`, `rcpp_forbid_solution.cpp`,
-`rcpp_compile_multi_obj_problem.cpp`, the min set, min shortfall, max cover,
-max phylo, min largest shortfall and min penalties objectives, linear,
-locked, bounded, cost, neighbor, contiguity, feature contiguity and xor
-(both) constraints, linear, boundary (both) and connectivity penalties,
-`rcpp_convert_ref_point_method.cpp`, `rcpp_boundary.cpp`,
-`rcpp_connectivity.cpp`, `rcpp_asym_connectivity.cpp`,
-`rcpp_absolute_amount_held_by_solution.cpp`,
-`rcpp_list_to_matrix_indices.cpp`, `rcpp_ferrier_score.cpp`.
+- **Severity**: bug (silent wrong result)
+- **Status**: confirmed for `add_max_n_targets_met_objective()`; same
+  construction in max phylo, min shortfall and min largest shortfall
+  (by reading)
+- **Where**: `src/rcpp_apply_max_n_targets_met_objective.cpp:35-36`,
+  `:74-75`; `src/rcpp_apply_max_phylo_objective.cpp:47-48`, `:101-102`;
+  `src/rcpp_apply_min_shortfall_objective.cpp:35-36`, `:74-75`;
+  `src/rcpp_apply_min_largest_shortfall_objective.cpp:35-36`, `:66-67`
+
+`add_manual_targets()` accepts `sense` values `">="`, `"<="` and `"="`, and
+nothing on the R side restricts which objectives may use them. The max n
+targets met objective writes each target as
+`sum_i r_ij x_i - t_j y_j (sense_j) 0` with a binary `y_j`. That indicator
+trick is only valid for `>=` with nonnegative data, where `y_j = 0` makes the
+row `sum >= 0`, which is always true. For the other senses `y_j = 0` does not
+switch the row off:
+
+- `"="`: `y_j = 0` forces the amount held to be exactly 0, so the solver
+  may not select any unit that contains the feature unless it hits the
+  target exactly.
+- `"<="`: `y_j = 0` forces `sum <= 0`, which is stricter than `y_j = 1`, so
+  the solver always sets `y_j = 1` and the limit becomes a hard constraint
+  that is counted as "met" whatever happens to the other targets.
+- `">="` with negative feature data (allowed with the compressed
+  formulation): `y_j = 0` still forces `sum >= 0`, a hidden constraint.
+  Not reproduced.
+
+The documented formulation (`R/add_max_n_targets_met_objective.R`, roxygen
+"Mathematical formulation") only covers `>=`. Max phylo uses the same
+`-t * y` row. In min shortfall and min largest shortfall the shortfall
+variable can only tighten a `"<="` row (`sum + t * s <= t`), so a `"<="`
+target is a hard limit and its shortfall is always 0.
+
+**Reproduction**: `problem(get_sim_pu_raster(), c(f1, f2, f3))` where `f1`
+and `f2` are the first two simulated features and `f3` holds 1 unit in
+every planning unit. Max n targets met with a budget of 15% of total cost,
+absolute targets `f1 >= 8`, `f2 >= 3` and a third target on `f3`, binary,
+highs with `gap = 0`.
+
+| target on `f3` | units | objective | held f1 / f2 / f3 | true optimum |
+| --- | --- | --- | --- | --- |
+| `>= 2.5` (control) | 10 | 3 | 8.82 / 3.12 / 10 | 3 |
+| `= 2.5` (cannot be met exactly) | 0 | 0 | 0 / 0 / 0 | 2 |
+| `<= 0.5` (met only by selecting nothing) | 0 | 1 | 0 / 0 / 0 | 2 |
+
+In both non-`>=` runs the solver returns an empty selection, because
+meeting the `f1` and `f2` targets would require holding some `f3`.
+
+**Fix direction**: either reject non-`>=` senses (and negative data) for
+these objectives in R with a clear message, or use a sound indicator
+formulation: for `<=`, `sum <= t y + U (1 - y)` with `U` the sum of
+positive amounts; for `=`, both bounds; for `>=` with negative data,
+`sum >= t y + L (1 - y)` with `L` the sum of negative amounts. Rejecting is
+the smaller change and matches the documented formulation.
+
+### C11. Asymmetric connectivity rewards the diagonal, contrary to its documented formula
+
+- **Severity**: bug or undocumented behavior (ask Jeff which)
+- **Status**: confirmed
+- **Where**: `src/rcpp_apply_asym_connectivity_penalties.cpp:94-97`;
+  documented formula `R/add_asym_connectivity_penalties.R:42-51`
+
+The documented penalty is
+`p * sum_ij X_i D_ij - p * sum_ij X_i X_j D_ij`. For a diagonal entry
+(`i = j`, same zone) the two terms cancel for binary `X`, so self
+connectivity should have no effect. The C++ instead skips the first term
+for diagonal entries and adds only the second, so each diagonal value
+becomes a reward of `-p * D_ii * X_i` on the planning unit. Self
+recruitment on the diagonal is common in larval dispersal matrices, so this
+is not only a corner case. `eval_asym_connectivity_summary()`
+(`src/rcpp_asym_connectivity.cpp`) also counts the diagonal as retained
+connectivity, so the code is internally consistent; it is the docs that
+disagree.
+
+**Reproduction**: 4x4 raster (`crs = "local"`), cost 1 everywhere, one
+feature with 1 unit everywhere, absolute target 4, min set, binary, highs
+with `gap = 0`. `D` has 60 random off-diagonal entries and a diagonal of 0
+except 5 in cells 13 to 16. `add_asym_connectivity_penalties(1, data = D)`.
+
+| `D` | cells selected | solver objective | documented formula |
+| --- | --- | --- | --- |
+| with diagonal | 13, 14, 15, 16 | -10.05 | 9.95 |
+| diagonal zeroed | 5, 7, 12, 16 | 5.47 | 5.47 |
+
+Under the documented formula the diagonal is irrelevant, so the second
+solution (5.47) is also optimal for the first problem, yet the solver
+returns one worth 9.95. The objective gap is exactly `p * sum(D_ii x_i)`
+(20).
+
+**Fix direction**: decide with Jeff which is intended. If the reward is
+wanted, document the diagonal term in the formulation section; if not,
+skip diagonal entries in the same-zone branch (or zero them in R).
+
+### C12. Ferrier score standard deviation does not measure spread
+
+- **Severity**: bug (wrong importance scores), pending a check against the
+  original C-Plan code
+- **Status**: suspected (no authoritative source code found)
+- **Where**: `src/rcpp_ferrier_score.cpp:96-103`; the test oracle
+  `tests/testthat/helper_ferrier_scores.R` (`internal_calculate_standard_dev`)
+  has the same expression, so the tests cannot catch it
+
+The code computes `sqrt(ss - (s^2 / n) / n)`, where `s` and `ss` are the
+(leave-one-out, rescaled) sum and sum of squares of a feature's amounts over
+`n` planning units. The population standard deviation is
+`sqrt((ss - s^2 / n) / n)`, that is `sqrt(ss / n - mean^2)`. Ferrier et al.
+(2000) use the mean and standard deviation of the per-unit amounts to
+approximate, via the central limit theorem, the distribution of the amount
+held by a random set of units; the rest of the code (`adj_sd` scaling by
+`sqrt(portfolio_size) / portfolio_size`, comparing against
+`target / portfolio_size`) is consistent with that reading. The expression
+as written is not a standard deviation: for a feature with the same amount
+in every unit it returns a positive value (about `sqrt(n - 1)` for amounts
+of 1) instead of 0.
+
+I could not find C-Plan's source or another reference implementation to
+rule out a deliberate, bug-compatible port. Marxan's
+`heuristics.cpp` "Irreplaceability" is a different heuristic.
+
+**Reproduction** (pure-R port of the C++, checked equal to
+`rcpp_ferrier_score()` to machine precision, with a switchable SD): constant
+amounts over 100 units give an SD of 9.95 as written and 0 for the
+population SD. On a random 4 x 30 `rij` (60% density, amounts 1 to 10,
+relative targets 0.1, 0.3, 0.5, 0.3, 12 units selected), the total score
+per feature is:
+
+| SD used | feature 1 | feature 2 | feature 3 | feature 4 |
+| --- | --- | --- | --- | --- |
+| as written (line 101) | 0.115 | 0.161 | 0.143 | 0.163 |
+| population SD | 0.012 | 0.551 | 1.48 | 0.641 |
+
+The largest change in a single score is 0.39. The inflated SD flattens the
+normal tail probabilities, so scores are pulled toward each other and the
+ranking of units by importance changes.
+
+**Fix direction**: confirm the intended formula with Jeff (and Brandon
+Edwards, who wrote the R reference implementation), then fix both the C++
+and the test helper and add a test with constant amounts.
+
+### C13. Min penalties dummy constraint lands on the first target row
+
+- **Severity**: bug (silent wrong result, narrow edge case)
+- **Status**: confirmed
+- **Where**: `src/rcpp_apply_min_penalties_objective.cpp:80-87` (target rows
+  pushed at `:38-45`)
+
+With no budget and a single zone, the objective adds a dummy row
+`0.1 x_0 <= 1` when the matrix has no coefficients yet (`ncell() == 0`),
+so that solvers get at least one constraint. Its coefficient is placed on
+row 0, but its `rhs` and sense are pushed as a new row. This is the C1
+family again. When there are no targets, row 0 is the new row and all is
+well, which is the common case. When targets exist but every targeted
+feature has zero amount everywhere (`problem()` only warns), the target rows
+are already present and empty, so the `0.1` lands on the first target row.
+That row changes from `0 >= t` (infeasible for `t > 0`) to
+`0.1 x_0 >= t`, which is feasible for `t <= 0.1`.
+
+**Reproduction**: `problem(get_sim_pu_raster(), f)` with the first two
+simulated features, the first multiplied by 0;
+`add_min_penalties_objective(budget = NULL)`, a manual absolute target of
+0.05 on the zero feature only, `add_boundary_penalties(1)`, binary, highs.
+The compiled row 1 (`spp_target`) reads `0.1 x_1 >= 0.05` and the `dum_mp`
+row has no coefficients. Instead of reporting infeasibility, solve returns
+a solution with planning unit 1 selected and 0 of the targeted feature
+held.
+
+**Fix direction**: use `ptr->_rhs.size()` as the row index for the dummy
+coefficient (as in C1), or drop the dummy row and handle "no constraints" in
+the solver wrappers. Low priority; fix with C1 and C2.
+
+### C14. `rcpp_connectivity()` is quadratic in the number of planning units
+
+- **Severity**: perf
+- **Status**: confirmed (timing)
+- **Where**: `src/rcpp_connectivity.cpp:33-36`; callers
+  `R/eval_connectivity_summary.R:303`, `:318`
+
+To zero out unselected units, the function scales each row and each column
+of a CSC sparse matrix in a loop over planning units. Armadillo's sparse
+row access scans every column, so each zone pair costs roughly
+O(n_pu x nnz) instead of O(nnz). The result is just
+`sum_ij D_ij s_i s_j`, which a single pass over the nonzeros gives.
+
+**Reproduction**: rook adjacency of a square grid, random 0/1 solution,
+`prioritizr:::rcpp_connectivity()` against a one-line sum over the nonzero
+entries (same value in every case):
+
+| planning units | nonzeros | `rcpp_connectivity()` | nonzero sum |
+| --- | --- | --- | --- |
+| 2,500 | 9,800 | 0.12 s | < 0.01 s |
+| 10,000 | 39,600 | 1.9 s | < 0.01 s |
+| 19,881 | 78,960 | 8.5 s | < 0.01 s |
+| 40,000 | 159,200 | 38.8 s | < 0.01 s |
+
+`eval_connectivity_summary()` calls it once overall and again for each zone,
+so a multi-zone problem with 10^5 units takes many minutes for a summary
+statistic.
+
+**Fix direction**: iterate over the nonzeros as `rcpp_asym_connectivity()`
+already does (`out += v * s(i, z1) * s(j, z2)`, keeping the zero diagonal
+rule for `z1 != z2`). Good first candidate for the workstream 2 harness.
+
+### C15. `rcpp_branch_matrix()` rescans the edge list for every ancestor step
+
+- **Severity**: perf (minor)
+- **Status**: confirmed (timing)
+- **Where**: `src/rcpp_branch_matrix.cpp:219-235`; callers
+  `R/branch_matrix.R:47`, `:63`, used by `add_max_phylo_div_objective()`
+  and `add_max_phylo_end_objective()`
+
+For each tip, the loop walks up to the root and finds each node's parent
+edge with `std::find` over the whole edge column, so the cost is
+O(n_tips x depth x n_edges). Building a node-to-edge index once makes it
+O(nnz of the output). On random trees this does not matter (4,000 tips in
+0.08 s), but on unbalanced (caterpillar) trees it does: 1,000 tips 0.18 s,
+2,000 tips 1.1 s, 4,000 tips 8.0 s, 8,000 tips 61 s, where the output
+itself is only 32 million ones.
+
+**Fix direction**: precompute `parent_edge[node]` in one pass over `edge`,
+then walk it. A malformed `edge` matrix with a cycle would also loop
+forever today; `ape::as.phylo()` checks make that unlikely, so no separate
+finding.
+
+## Coverage
+
+Read in full (prioritizr `src/` at `e128ed9f`):
+
+- Core: `optimization_problem.{h,cpp}`, `functions.{h,cpp}`, `package.h`,
+  `rcpp_add_rij_data.cpp`, `rcpp_apply_decisions.cpp`,
+  `rcpp_add_zones_constraints.cpp`, `rcpp_forbid_solution.cpp`,
+  `rcpp_compile_multi_obj_problem.cpp`, `rcpp_convert_ref_point_method.cpp`.
+- Objectives: `rcpp_apply_min_set_objective.cpp`,
+  `rcpp_apply_min_shortfall_objective.cpp`,
+  `rcpp_apply_max_cover_objective.cpp`,
+  `rcpp_apply_max_n_targets_met_objective.cpp`,
+  `rcpp_apply_max_wtd_sum_objective.cpp`,
+  `rcpp_apply_max_phylo_objective.cpp`,
+  `rcpp_apply_min_largest_shortfall_objective.cpp`,
+  `rcpp_apply_min_penalties_objective.cpp`.
+- Constraints: linear, locked, bounded, cost, neighbor, contiguity, feature
+  contiguity, and both xor constraint files.
+- Penalties: linear, both boundary penalty files,
+  `rcpp_apply_connectivity_penalties.cpp`,
+  `rcpp_apply_asym_connectivity_penalties.cpp`.
+- Evaluation and utilities: `rcpp_boundary.cpp`, `rcpp_connectivity.cpp`,
+  `rcpp_asym_connectivity.cpp`, `rcpp_absolute_amount_held_by_solution.cpp`,
+  `rcpp_list_to_matrix_indices.cpp`, `rcpp_ferrier_score.{h,cpp}`,
+  `rcpp_branch_matrix.cpp`.
+- `RcppExports.cpp` (generated): skimmed; 64 wrappers, standard Rcpp
+  boilerplate, nothing unusual.
+
+R callers read where needed to judge reachability: `R/compile.R`,
+`R/optimization_problem.R`, `R/add_manual_targets.R`, and the R6 `apply()`
+methods of the objectives, penalties and constraints above.
 
 Checked and found no problem:
 
@@ -319,27 +562,33 @@ Checked and found no problem:
   units correctly; xor2 deduplicates conflicts correctly.
 - `rcpp_ferrier_score.cpp:31-37` assigns into `out` while iterating it,
   which looked unsafe when a score is 0. A pure-R port of the formula
-  matched the C++ on 29 entries with zero-target features, so no bug shown.
+  matched the C++ on 29 entries with zero-target features, so no bug shown
+  (`f_ferrier.R`).
+- `rcpp_apply_max_wtd_sum_objective.cpp:175-177`: the upper bound on each
+  amount variable is `max(abundance, 0)`, which would be too tight with
+  mixed-sign data, but the R side passes
+  `feature_positive_abundances_in_planning_units()`, so it is the sum of
+  positive amounts and correct.
+- `rcpp_apply_connectivity_penalties.cpp:76-109` (noted earlier as making
+  two auxiliary variables per symmetric pair): dropped. The R side reduces
+  each matrix to `Matrix::tril()` first (`R/add_connectivity_penalties.R:599`),
+  so there is one variable per unordered pair per zone pair. The only slip
+  is that `n_non_zero` (`:59-62`) counts `z2 >= z1` while the loop visits
+  all zone pairs, which under-reserves and costs a reallocation, nothing
+  more. The same applies to `rcpp_apply_asym_connectivity_penalties.cpp:61-64`.
+- `rcpp_apply_asym_connectivity_penalties.cpp:142` starts the row counter
+  at `A_original_nrow - 1` on a `size_t`; with no rows this wraps and the
+  first `++` brings it back to 0, which is well defined for unsigned types.
 
-Notes to write up (not yet findings):
+Handed to area 1 (R code, not bugs that change results):
 
-- `rcpp_apply_min_penalties_objective.cpp:80-87`: the dummy constraint puts
-  its coefficient on row 0 but its rhs on a new row (same family as C1;
-  only reachable when the problem has no coefficients at all).
-- `rcpp_connectivity.cpp:106-109`: scaling each row and column of a CSC
-  sparse matrix in a loop is about O(n_pu x nnz) per zone pair. Perf
-  candidate for `eval_connectivity_summary()`.
-- `rcpp_apply_connectivity_penalties.cpp:76-109`: a symmetric matrix makes
-  two auxiliary variables (and up to six rows) per pair. Perf candidate.
-- `rcpp_ferrier_score.cpp:101`: standard deviation is
-  `sqrt(ss - (s^2 / n) / n)`, not `sqrt((ss - s^2 / n) / n)`. Check against
-  the Marxan or C-Plan source before calling it a bug.
-- `R/optimization_problem.R:125`: `assertthat::noNA(is.na(x$vtype))` always
-  passes; `:121` compares `length(x$rhs)` with `length(number_of_features)`
-  (always 1). Area 1 material.
-
-Not yet read: `rcpp_apply_max_n_targets_met_objective.cpp`,
-`rcpp_apply_max_wtd_sum_objective.cpp`,
-`rcpp_apply_asym_connectivity_penalties.cpp`, `rcpp_branch_matrix.cpp`,
-`rcpp_ferrier_score.h`, `RcppExports.cpp` (generated). C5 should move after
-C9 when the file is tidied.
+- `R/optimization_problem.R:121`: `assertthat::noNA(is.na(x$vtype))` always
+  passes, since `is.na()` never returns `NA`. Should be
+  `assertthat::noNA(x$vtype)`. `all_match_of()` on the next line likely
+  catches `NA` anyway.
+- `R/optimization_problem.R:125`: `length(x$rhs) >= length(x$number_of_features)`
+  compares with `length()` of a scalar, so it only checks that there is at
+  least one row. Probably meant `x$number_of_features`, but that would be
+  wrong too for objectives without targets; best removed or rewritten.
+- `R/optimization_problem.R:139` (`max(x$A_i) == length(x$rhs) - 1`) rejects
+  valid problems whose last row is empty; see C1.
