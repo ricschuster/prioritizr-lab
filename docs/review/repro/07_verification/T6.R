@@ -1,0 +1,10 @@
+# T6 sub-claim 2: run parallel-processing test file under devtools::test()
+# (load_all) with default library (installed prioritizr 9.0.1 < source 9.0.1.2)
+args <- commandArgs(TRUE)
+pkg <- args[[1]]
+cat("libPaths:", .libPaths(), "\n")
+cat("installed prioritizr:", format(utils::packageVersion("prioritizr")), "\n")
+Sys.setenv(NOT_CRAN = "true")
+r <- devtools::test(pkg, filter = "add_shuffle_portfolio", reporter = "summary", stop_on_failure = FALSE)
+d <- as.data.frame(r)
+print(d[, c("test", "nb", "skipped", "failed")])
