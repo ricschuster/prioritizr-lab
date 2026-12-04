@@ -226,12 +226,18 @@ it is used for clamping, or skip the clamp when it is not available.
 
 ### M7. Marxan import: `spec.dat` `target` column not recognised, and `prop` plus `target` drops targets without a message
 
-- **Severity**: suspected bug (standard Marxan input fails or loses targets)
+- **Severity**: suspected bug (Marxan compatibility)
 - **Status**: reproduced in prioritizr; the Marxan
   convention is from the Marxan manual (Serra *et al.* 2020, cited in the
   docs), not from Marxan's source
 - **Where**: `R/validate_marxan_data.R:160-166`;
   `R/marxan_problem.R:519-523`; `R/read_marxan_data.R:102-108`
+
+**Verification** (`07_verification.md`, 2026-12-04): holds, overstated. A
+`spec.dat` with `target` fails with a clear error (`amount` is required),
+not a silent result. With both `prop` and `target`, dropping `target`
+follows the Marxan manual: "if both are set then the variable 'prop' will
+take precedence". What remains is Marxan compatibility.
 
 prioritizr reads the absolute target from a `spec.dat` column called
 `amount`. In Marxan's `spec.dat` the absolute target column is `target`
@@ -395,6 +401,11 @@ sparse product, as in the script.
 - **Severity**: suspected bug (documentation)
 - **Status**: reproduced
 - **Where**: as listed
+
+**Verification** (`07_verification.md`, 2026-12-04): holds, 2 of 4 items
+overstated. Item 2: "maximizing" is wrong, and the "> 0" sentence is wrong
+rather than unchecked (out-of-range values are clamped). Item 4 is a stale
+code comment, not user documentation.
 
 - `eval_asym_connectivity_summary()` says the value is "the sum of the
   connectivity values ... wherein one planning unit is selected by the

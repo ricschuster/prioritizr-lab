@@ -349,9 +349,14 @@ with a message that explains why.
 ### K12. Target method documentation disagrees with the code
 
 - **Severity**: suspected bug (documentation), one suspected threshold error
-- **Status**: reproduced; the IUCN thresholds are from
-  memory of the guidelines and marked suspected
+- **Status**: reproduced; the A3 threshold checked against the IUCN RLE
+  criteria summary sheet v2.2
 - **Where**: as listed
+
+**Verification** (`07_verification.md`, 2026-12-04): holds. The A3
+threshold is confirmed against the IUCN RLE criteria summary sheet v2.2
+("A3 Historical (since approximately 1750) ≥ 90% ≥ 70% ≥ 50%"); the code
+uses 30% for VU. All other RLE and species thresholds match.
 
 - **Jung**: `R/spec_jung_targets.R:75-78` says the default (VU, 10%
   uplift) is "2,200 km^2 or 80%". The code
@@ -453,6 +458,12 @@ typo "meet".
 - **Status**: reproduced
 - **Where**: as listed
 
+**Verification** (`07_verification.md`, 2026-12-04): holds, item 2
+understated. Without `library(prioritizr)`, every character method name
+fails, valid ones included: `prioritizr::add_auto_targets(p, "jung")`
+gives `no item called "package:prioritizr" on the search list`. This
+affects downstream packages and scripts that use `prioritizr::`.
+
 - `add_auto_targets()` on a multi-zone problem fails inside
   `TargetMethod$calculate_targets()` (`R/TargetMethod-class.R:86`) with
   "number_of_zones(x) not identical to 1L ... This is an internal error
@@ -520,6 +531,11 @@ every `problem()` method, and that names the features.
 - **Status**: read in the code
 - **Where**: as listed
 
+**Verification** (`07_verification.md`, 2026-12-04): 6 of 8 items hold.
+The `add_absolute_targets()` item (integer columns rejected) does not
+hold: integer columns are accepted, so it is removed. The rounding item is
+a deliberate precision choice.
+
 - The budget check block (`is.numeric`, `all_finite`, `all_positive`,
   `is_budget_length`) is copied into eight objectives
   (`add_max_cover_objective.R:164-171` and the same lines in max n
@@ -545,9 +561,6 @@ every `problem()` method, and that names the features.
   (`R/add_manual_bounded_constraints.R:261`). It works because the R6
   class is created inside the method, but a deep clone or a refactor that
   moves the class out would break it.
-- `add_absolute_targets()` with column names accepts only `"numeric"`
-  columns (`R/add_absolute_targets.R:283-287`); `add_relative_targets()`
-  also accepts `"integer"` (`:209-212`).
 - `add_boundary_penalties()` rounds user `data` to 6 decimal places
   before use (`R/add_boundary_penalties.R:357`). Matrices already rescaled
   to a maximum of 1 lose edges shorter than 5e-7 of the largest
