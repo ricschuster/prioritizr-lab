@@ -40,7 +40,7 @@ approach), `R/calibrate_cohon_penalty.R:310`, `:335`, `:359`.
 one target row `x1 + x2 + x3 >= 2`, append an all-zero row (rhs 10), then a
 row `5x1 + 5x2 + 5x3 <= 1`.
 
-```
+```text
 after 2 appends: A rows = (1,1,1), (5,5,5), (0,0,0); rhs = 2, 10, 1
 after 2 removes: A rows = (0,0,0); rhs = 2
 ```
