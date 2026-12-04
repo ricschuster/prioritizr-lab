@@ -17,3 +17,9 @@ solver.
 | `f_contig.R` | C9 control: a disconnected cycle is rejected |
 | `f_contig2.R` | C9 (L-shaped optimum excluded) |
 | `f_ferrier.R` | Ferrier score check (no bug found) |
+| `f_ntargets_sense.R` | C10 (max n targets met with `=` and `<=` targets) |
+| `f_asym_diag.R` | C11 (asymmetric connectivity diagonal vs documented formula) |
+| `f_ferrier_sd.R` | C12 (Ferrier score standard deviation) |
+| `f_minpen_dummy.R` | C13 (min penalties dummy constraint on a target row) |
+| `f_conn_perf.R` | C14 (timing of `rcpp_connectivity()`) |
+| `f_branch_perf.R` | C15 (timing of `rcpp_branch_matrix()`, needs ape) |
