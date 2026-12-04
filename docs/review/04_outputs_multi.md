@@ -140,7 +140,7 @@ of 1.
 **Reproduction** (`m_cohon_side_effect.R`): sim data, min set, relative
 targets 0.2, `add_boundary_penalties(0.005)`, highs `gap = 0`.
 
-```
+```text
 penalty before: 0.005        objective before: 3976.791
 calibrated penalty: 374.876
 penalty after: 1             objective after: 3985.78
@@ -299,7 +299,7 @@ message is replaced by rlang's own error.
 
 **Reproduction** (`m_target_coverage.R` last part, `m_error_call.R`):
 
-```
+```text
 eval_target_coverage_summary(p, <3-row solution for 4 units>)
   `call` must be a call or environment, not a primitive function.
 eval_feature_representation_summary(p, <same>)
