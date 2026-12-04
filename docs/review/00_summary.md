@@ -333,7 +333,9 @@ regression cases for `bench/` alongside the realistic-size problems.
 
 ## Coverage gaps of this review
 
-- Line coverage (covr): pending, see area 5
+- Line coverage (covr): 98.6% of lines (R 98.4%, C++ 99.4%) are run by
+  the suite (see area 5, "Line coverage"). The bugs above are on executed
+  code, so the gap is in what tests assert (T3, T5), not what they run.
 - **Area 1**: CPLEX gap and bound and highs `mip_dual_bound` were not
   wired up to compare with gurobi (P17).
 - **Area 2**: C5 not reproduced (needs more than 2^31 nonzeros); C9 for
