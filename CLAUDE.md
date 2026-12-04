@@ -9,7 +9,7 @@ prioritizr-lab
 
 ## Project purpose
 
-A private workspace for improving the prioritizr R package
+A public workspace for improving the prioritizr R package
 (<https://github.com/prioritizr/prioritizr>), which Richard maintains (`cre`)
 with Jeffrey Hanson and other co-authors. prioritizr builds and solves
 systematic conservation planning problems as mixed integer linear programs
