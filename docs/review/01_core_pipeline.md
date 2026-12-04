@@ -131,7 +131,7 @@ objective.
 **Reproduction** (`f_objbound.R`): sim data, min set, relative targets
 0.1, gurobi with `gap = 0.1`.
 
-```
+```text
 gurobi: gap attr = 0.02808527  objbound attr = 0.02808527  objective = 1987.399
 gurobi direct: objval = 1987.399  objbound = 1931.582  mipgap = 0.02808527
 ```
@@ -279,7 +279,7 @@ but returns `x$objval` unchanged.
 **Reproduction** (`f_scip_max.R`, needs scip): sim data, binary,
 `add_max_utility_objective(budget = 10% of total cost)`, `gap = 0`.
 
-```
+```text
 min set      highs  objective attr   1978.910  status Optimal
 min set      scip   objective attr   1978.910  status optimal
 max utility  highs  objective attr     27.043  status Optimal
@@ -312,7 +312,7 @@ solve fails after the optimization has finished.
 `get_sim_pu_polygons()`, then `problem(s, f, cost_column = "cost")` and
 `solve()`:
 
-```
+```text
 Column name `solution_1` must not be duplicated.
 ```
 
@@ -341,7 +341,7 @@ template.
 **Reproduction** (`f_format.R`, part b): six units with costs
 `c(1, NA, 3, 2, 5, 4)`, two features, absolute targets of 1, highs.
 
-```
+```text
 solution: 1 NA 1 0 0 0
 eval_replacement_importance : values 0.505 6.000 0.505 0.000 0.000 0.000
 eval_rare_richness_importance : values 0.505 6.000 0.505 0.000 0.000 0.000
@@ -368,7 +368,7 @@ the check always passes. Without an approach, `solve()` then fails at
 **Reproduction** (`f_no_approach.R`): `multi_problem(obj1 = p1, obj2 =
 p2) %>% add_highs_solver()` with no approach, `solve()`:
 
-```
+```text
 attempt to apply non-function
 ```
 
@@ -394,7 +394,7 @@ parallel.
 multiplied by 0 (`problem()` only warns), min set, absolute targets
 `c(5, 5, 5, 5, 0)`, highs, `add_shuffle_portfolio(2, threads = th)`.
 
-```
+```text
 rows: 5  max(A_i) + 1: 4
 shuffle portfolio, threads = 1 : ok, objectives 2745.9, 2745.9
 shuffle portfolio, threads = 2 : 2 nodes produced errors; first error: max(x$A_i) not equal to (length(x$rhs) - 1).
@@ -440,7 +440,7 @@ recycles it, so continuous columns after the binary block are set to 1 (or
 **Reproduction** (`f_symphony_clamp.R`, the two lines copied onto made-up
 output with four binary and four continuous columns):
 
-```
+```text
 before: 1 0 1 0 7.5 3.2 12 0.4
 after:  1 0 1 0 1 3.2 12 0.4
 ```
