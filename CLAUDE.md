@@ -67,7 +67,8 @@ Run from `../prioritizr`:
 - Load for interactive work: `Rscript -e 'devtools::load_all()'`
 - Full tests: `Rscript -e 'devtools::test()'` (slow; many tests need a solver)
 - One file: `Rscript -e 'devtools::test(filter = "add_min_set_objective")'`
-- Package check (gate upstream): `R CMD build . && R CMD check --as-cran prioritizr_*.tar.gz`
+- Package check (gate upstream): `R CMD build . && NOT_CRAN=true R CMD check --as-cran prioritizr_*.tar.gz`
+  (`tests/testthat.R` runs no tests unless `NOT_CRAN=true`)
 
 ## Working rules
 
