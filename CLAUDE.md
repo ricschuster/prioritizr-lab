@@ -74,6 +74,10 @@ Run from `../prioritizr`:
 
 - Branch from `main`; one short-lived branch per change. Open a pull request
   into `main`.
+- `main` is protected: the `checks` CI job must pass. Merge with
+  `gh pr merge <n> --squash --auto`; first list all open pull requests
+  (handoffs included) and merge in dependency order
+  (`docs/decisions/0003-protect-main-and-auto-merge.md`).
 - Conventional Commits (for example `feat: ...`, `fix: ...`, `docs: ...`).
 - No em dashes in code, comments, docs, commit messages, or user-facing text.
 - Review findings cite `file:line` in prioritizr at a named commit, say how
