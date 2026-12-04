@@ -2,7 +2,7 @@
 
 ## What this is
 
-prioritizr-lab is a private workspace for reviewing, speeding up and possibly
+prioritizr-lab is a public workspace for reviewing, speeding up and possibly
 porting the prioritizr R package (systematic conservation prioritization with
 mixed integer linear programming).
 

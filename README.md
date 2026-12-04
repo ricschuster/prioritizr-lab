@@ -1,6 +1,6 @@
 # prioritizr-lab
 
-Private workspace for reviewing, speeding up and exploring a Python port of
+Public workspace for reviewing, speeding up and exploring a Python port of
 [prioritizr](https://github.com/prioritizr/prioritizr), the R package for
 systematic conservation prioritization. Package code stays in prioritizr
 itself (cloned at `../prioritizr`); this repo holds the review findings,
