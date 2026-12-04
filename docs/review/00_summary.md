@@ -29,7 +29,9 @@ All area files were merged into `main` on 2026-12-04 (PRs #6 to #10).
 
 An independent spot check of 12 randomly drawn findings is in
 [06_spot_check.md](06_spot_check.md): all 12 behaviours were real, 3
-overstated their severity or scope (K8, T3, P15).
+overstated their severity or scope (K8, T3, P15). The titles,
+severities and likely consequences below were softened afterwards to
+describe observed behaviour rather than verdicts.
 
 ## Overview
 
@@ -46,7 +48,8 @@ helper functions that change the user's problem through shared R6
 objects (M4, M5), and formulations that appear valid only for the cases the
 tests cover (C9, C10, M1). Area 5 suggests why tests did not catch them:
 the suite passes cleanly (12,032 expectations, 0 failures) but its
-oracles mostly re-derive the code's own formulas, and no test checks
+compile tests mostly re-derive the code's own formulas, the penalty
+tests check only properties of the solution, and no test checks
 optimality against brute force (T3). Every C-series correctness finding
 sits on a path the tests run (C7 only partly).
 
@@ -89,24 +92,24 @@ in itself.
 
 | rank | ID | finding | severity | likely consequence (speculative) | status | area |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | M2 | `eval_boundary_summary()` and `add_boundary_penalties()` cache different boundary matrices under one key; order of calls changes the summary or the solution | suspected bug | Boundary lengths in reports and papers can be off by orders of magnitude (metre units); a workflow that calls the summary before solving (for example while calibrating the penalty) gets a different, more or less clumped plan, so the same script gives different results depending on call order | reproduced | 04 |
-| 2 | P2 | Time limit hit with no incumbent: highs, Rsymphony, lpsymphony and cbc return an empty or target-missing "solution" | suspected bug | On large national or regional problems with a time limit, users of the open-source solvers (highs is a common default) can map and report an empty or target-missing plan as if it were a solution; the status attribute is the only hint | reproduced | 01 |
-| 3 | P7 | highs wrapper silently drops constraint and objective coefficients below 1e-6 | suspected bug | With highs, features in coarse units (km² on small cells, probabilities times area) are partly or fully ignored, so species drop out of the plan or the problem is declared infeasible; the same data give a different plan under gurobi | reproduced | 01 |
-| 4 | K5 | Raster `boundary_matrix()` swaps horizontal and vertical edge lengths for non-square cells | suspected bug | On unprojected (degree) rasters, boundary penalties and raster connectivity favour clumping along the wrong axis, worst at high latitudes where cells are least square; compactness results and any connectivity built on them are distorted | reproduced | 03 |
-| 5 | K1 | Phylogenetic objectives attach features to the wrong tips unless the tree lists tips in feature order | suspected bug | Phylogenetic prioritizations protect the wrong species' evolutionary history, and evolutionarily distinct species can be left out; the reported objective looks right, so past phylogenetic analyses with prioritizr may be affected without anyone noticing | reproduced | 03 |
-| 6 | M4 | `calibrate_cohon_penalty()` sets the user's penalty to 1 | suspected bug | After calibration the user's problem silently carries a penalty of 1; solving it again gives a plan that matches neither the original nor the calibrated penalty, and the penalty quoted in a methods section may not be the one used | reproduced | 04 |
-| 7 | K4 | `adjacency_matrix()` on multi-layer rasters drops units that are `NA` in any zone | suspected bug | Multi-zone raster problems that use `NA` to forbid an action in some cells lose all neighbour links for those cells, so contiguity becomes infeasible and neighbour constraints and penalties are wrong around them, giving fragmented plans | reproduced | 03 |
-| 8 | C9 | Contiguity constraints exclude valid connected solutions (one-way arcs) **D** | suspected bug | Plans that must form one connected patch cost more than necessary, most for corridors, rivers, coastlines and irregular polygons; with locked-in areas a problem can be falsely infeasible, which could lead users to drop the constraint or to conclude that connectivity is unaffordable | reproduced | 02 |
-| 9 | C11 | Asymmetric connectivity rewards the diagonal, contrary to the documented formula **D** | suspected bug or intended | Larval dispersal and other asymmetric connectivity prioritizations favour self-recruiting sites more than the documented model says, which can skew marine protected area designs towards high-retention sites; methods text that quotes the documented formula would be inaccurate | reproduced | 02 |
-| 10 | M7 | Marxan import ignores the `spec.dat` `target` column; `prop` plus `target` silently zeroes targets **D** | suspected bug | Projects migrated from Marxan silently get a target of 0 for features that use absolute targets, so those features are left out of the plan; a Marxan versus prioritizr comparison would show prioritizr as cheaper for the wrong reason | reproduced | 04 |
-| 11 | K2 | A zero penalty in one zone switches off linear and cost penalties in every zone | suspected bug | In a multi-zone plan, setting one zone's penalty to 0 (the natural way to say "no penalty here") removes linear or cost penalties from every zone, so threat or footprint layers stop shaping the plan without any message | reproduced | 03 |
-| 12 | C3 | Cuts portfolio cut forbids far more than the previous solution (coefficients 2/0, not 1/-1) **D** | suspected bug | Portfolio alternatives are more different and more expensive than the true near-optimal ones; users may conclude there is less flexibility than there is, and selection frequencies across the portfolio give a biased picture of irreplaceability | reproduced | 02 |
-| 13 | P4 | Gurobi hierarchical solve attaches `rel_tol` to the wrong objective when `priority` is not input order | suspected bug | Gurobi users who set a custom `priority` get a different trade-off from the one they asked for, and the same script gives another answer under highs, so reported trade-offs depend on the solver | reproduced | 01 |
-| 14 | M1 | Reference point approach: minimax stage has no effect (row sense `<=` instead of `>=`) | suspected bug | The reference point approach returns lopsided compromises (one objective sacrificed) instead of balanced ones, which defeats its purpose in stakeholder negotiations | reproduced | 04 |
-| 15 | C12 | Ferrier score standard deviation does not measure spread **D** | suspected bug | Ferrier importance scores are pulled together and units are ranked differently, so sites flagged as irreplaceable (for example to sequence implementation) may not be the right ones | not reproduced | 02 |
-| 16 | K8 | `spec_interp_absolute_targets()`: `NA` cap discards the common absolute target or errors | suspected bug | Users who switch off the cap get much lower targets for common features (46 instead of 500 in the example) or an internal error, so common features end up under-represented | reproduced | 03 |
-| 17 | K13 | Line planning units get zero for a feature if they cross one `NA` cell | suspected bug | In freshwater and road or transect prioritizations, a reach that crosses one `NA` cell (a common way to code absence) loses the feature entirely, so important reaches can be missed | reproduced | 03 |
-| 18 | P1 | Serial shuffle portfolio solves any global `x_list` object instead of the user's problem | suspected bug | Rare, but a session with any object called `x_list` (a plausible name in a loop over scenarios) returns another problem's solution as if it were the user's, with no warning | reproduced | 01 |
+| 1 | M2 | `eval_boundary_summary()` and `add_boundary_penalties()` cache different boundary matrices under one key; order of calls changes the summary or the solution | suspected bug | Boundary summaries could report lengths on a different scale depending on call order, and a script that calls the summary before solving could get a different solution from the same script run the other way round | reproduced | 04 |
+| 2 | P2 | Time limit hit with no incumbent: highs, Rsymphony, lpsymphony and cbc return an empty or target-missing "solution" | suspected bug | With a time limit and no feasible solution found, users of these solvers could map an empty or target-missing result as if it were a plan; the status attribute is the only sign | reproduced | 01 |
+| 3 | P7 | highs wrapper drops constraint and objective coefficients below 1e-6 without a message | suspected bug | With highs, features with very small values (for example coarse units on small cells) could be partly or fully ignored, giving a different plan from gurobi or an infeasible problem | reproduced | 01 |
+| 4 | K5 | Raster `boundary_matrix()` swaps horizontal and vertical edge lengths for non-square cells | suspected bug | On rasters with non-square cells (for example unprojected data), boundary penalties and raster connectivity could favour clumping along the other axis, more so where cells are far from square | reproduced | 03 |
+| 5 | K1 | Phylogenetic objectives appear to match features to other tips unless the tree lists tips in feature order | suspected bug | When tips are not in feature order, a phylogenetic prioritization could favour different species than intended while reporting a plausible objective value | reproduced | 03 |
+| 6 | M4 | `calibrate_cohon_penalty()` sets the user's penalty to 1 | suspected bug | Solving the same problem object again after calibration could use a penalty of 1 instead of the user's value; the documented example, which builds a new problem, is not affected | reproduced | 04 |
+| 7 | K4 | `adjacency_matrix()` on multi-layer rasters drops units that are `NA` in any zone | suspected bug | Multi-zone raster problems that use `NA` to rule out a zone in some cells could lose neighbour links for those cells, which affects contiguity and neighbour constraints and penalties around them | reproduced | 03 |
+| 8 | C9 | Contiguity constraints appear to exclude some connected solutions (one-way arcs) **D** | suspected bug | If confirmed, connected plans could cost more than necessary, mainly for long or irregular shapes, and some problems with locked-in units could be reported infeasible | reproduced | 02 |
+| 9 | C11 | Asymmetric connectivity counts the diagonal, which the documented formula does not appear to include **D** | suspected bug or intended | If the documented formula is the intended one, asymmetric connectivity prioritizations give more weight to self-recruiting sites than the docs describe | reproduced | 02 |
+| 10 | M7 | Marxan import ignores the `spec.dat` `target` column; `prop` plus `target` zeroes targets without a message **D** | suspected bug | Marxan projects that use absolute targets could be imported with targets of 0 for those features | reproduced | 04 |
+| 11 | K2 | A zero penalty in one zone switches off linear and cost penalties in every zone | suspected bug | In a multi-zone plan, setting one zone's penalty to 0 removes linear or cost penalties from all zones, without a message | reproduced | 03 |
+| 12 | C3 | Cuts portfolio cut forbids far more than the previous solution (coefficients 2/0, not 1/-1) **D** | suspected bug | If the stronger cut is not intended, portfolio alternatives differ more from the optimum than necessary, which could affect selection frequencies computed from them | reproduced | 02 |
+| 13 | P4 | Gurobi hierarchical solve appears to apply `rel_tol` by input order, not priority order, when `priority` is not input order | suspected bug | Gurobi users who set a custom `priority` could get different trade-offs from the ones requested, and different results from other solvers | reproduced | 01 |
+| 14 | M1 | Reference point approach: minimax stage has no effect (row sense `<=` instead of `>=`) | suspected bug | Reference point solutions could be less balanced across objectives than the method intends | reproduced | 04 |
+| 15 | C12 | Ferrier score standard deviation may not measure spread **D** | suspected bug | Not reproduced; if confirmed, Ferrier scores would be less spread out and unit rankings could change | not reproduced | 02 |
+| 16 | K8 | `spec_interp_absolute_targets()`: a numeric `NA` cap drops the common absolute target; a logical `NA` cap errors | suspected bug | Users who disable the cap with a numeric `NA` get lower targets for common features (46 instead of 500 in the example); with a logical `NA`, the form the docs suggest, they get an internal error | reproduced | 03 |
+| 17 | K13 | Line planning units get zero for a feature if they cross one `NA` cell | suspected bug | Line planning units (for example river reaches) that cross one `NA` cell could lose a feature entirely | reproduced | 03 |
+| 18 | P1 | Serial shuffle portfolio solves any global `x_list` object instead of the user's problem | suspected bug | Rare: a session that has an object called `x_list` could return another problem's solution | reproduced | 01 |
 
 ### Tier 2: apparently wrong results or crashes on narrower or edge-case input (29)
 
@@ -120,19 +123,19 @@ in itself.
 | 24 | C2 | Expanded formulation offsets objective rows from the last `A_i`; zero-valued last feature shifts rows | suspected bug | With the expanded formulation (chosen automatically for feature contiguity) and one all-zero feature, the solver reports all targets met (shortfall 0) for a plan that misses them | reproduced | 02 |
 | 25 | C1 | Appending or removing a constraint uses the last `A_i`, not the row count (hierarchical, Cohon) | suspected bug | Hierarchical or Cohon runs with an all-zero feature or objective drop the tolerance row, so the higher-priority objective ends up far worse than allowed and calibrated penalties are wrong | reproduced | 02 |
 | 26 | K7 | Contiguity constraints force a selected unit in every constrained zone **D** | suspected bug or intended | Multi-zone contiguity becomes infeasible when one zone is not needed, or forces an unneeded unit into every zone, adding cost | reproduced | 03 |
-| 27 | C8 | `clamp = TRUE` drops the neighbor requirement for locked-in units **D** | suspected bug or intended | Locked-in areas (often existing protected areas) are exempt from the neighbour rule, so plans can contain isolated locked-in units contrary to what the user intended; may be by design | reproduced | 02 |
+| 27 | C8 | `clamp = TRUE` drops the neighbor requirement for locked-in units **D** | suspected bug or intended | Locked-in areas (often existing protected areas) are exempt from the neighbour rule, so plans can contain isolated locked-in units; this may be by design | reproduced | 02 |
 | 28 | K3 | Manual locked and bounded constraints accept values outside decision bounds and duplicate rows **D** (semicontinuous) | suspected bug | A slip in locked or bounded constraint data (status 2, a duplicated row) can count a unit twice, meeting targets on paper only, or silently undo an intended lock | reproduced | 03 |
-| 29 | P5 | Hierarchical tolerance tightens instead of relaxing for negative objective values | suspected bug | Hierarchical problems with net costs (for example offset by revenue or carbon credits) are reported infeasible by highs and cbc but solve with gurobi, so users may give up on a feasible analysis | reproduced | 01 |
+| 29 | P5 | Hierarchical tolerance tightens instead of relaxing for negative objective values | suspected bug | Hierarchical problems with negative objective values are reported infeasible by highs and cbc but solve with gurobi, with a message that points at targets rather than the tolerance | reproduced | 01 |
 | 30 | C6 | Cost constraints silently dropped when costs sum to zero or less | suspected bug | With negative or mixed-sign costs (for example net benefit) the budget constraint can vanish, so the plan breaks the budget without any message | reproduced | 02 |
-| 31 | C7 | Knapsack boundary penalties accept a negative penalty when `data = NULL` | suspected bug | A negative boundary penalty (to spread selections, for example for risk spreading) with the knapsack method gives a wrong plan and a meaningless objective | reproduced | 02 |
+| 31 | C7 | Knapsack boundary penalties accept a negative penalty when `data = NULL` | suspected bug | A negative boundary penalty (for example to spread selections) with the knapsack method gives an unexpected plan and objective | reproduced | 02 |
 | 32 | P6 | Gurobi pool gaps divide by the bound; negative bounds mark every pool solution OPTIMAL | suspected bug | With negative objectives every gurobi pool solution is labelled OPTIMAL, so users may treat clearly worse alternatives as equally good | reproduced | 01 |
-| 33 | K15 | `add_linear_constraints()` rejects feasible constraints with mixed-sign data | suspected bug | Constraints on mixed-sign data (for example net carbon) are wrongly rejected; users can work around it by negating, but many will give up | reproduced | 03 |
-| 34 | M6 | `add_ref_point_approach()` rejects argument combinations its docs allow | suspected bug | Documented ways to call the reference point approach fail with internal errors, so users fall back to defaults or abandon the method | reproduced | 04 |
+| 33 | K15 | `add_linear_constraints()` rejects feasible constraints with mixed-sign data | suspected bug | Constraints on mixed-sign data (for example net carbon) are rejected; negating the data is a workaround | reproduced | 03 |
+| 34 | M6 | `add_ref_point_approach()` rejects argument combinations its docs allow | suspected bug | Documented ways to call the reference point approach fail with internal errors, so users may fall back to defaults | reproduced | 04 |
 | 35 | P10 | Numeric planning units: importance scores give `n_total` for `NA`-cost units | suspected bug | With numeric planning units and `NA` costs, the second unit's importance is reported as the number of units, so a non-planning unit can appear to be the most important one | reproduced | 01 |
 | 36 | K6 | Raster `boundary_matrix()` fails on single-row or single-column rasters | suspected bug | Single-row or single-column rasters (transects, river reaches) cannot use boundary penalties or raster connectivity; an error, not a wrong result | reproduced | 03 |
 | 37 | M8 | Boundary and connectivity data frames with one shared edge fail; columns read by position | suspected bug | Tiny boundary files with one shared edge fail, and a data frame with reordered columns could be read wrongly and silently when boundaries are integers | reproduced | 04 |
 | 38 | M15 | `eval_boundary_summary()` fails on `multi_problem()` | suspected bug | An error on multi-objective problems; users cannot get the boundary summary there, but nothing is wrong | reproduced | 04 |
-| 39 | P8 | scip wrapper reports maximization objectives with the wrong sign | suspected bug | scip users of maximization objectives see a negative objective, and anything built on it (hierarchical rhs, Cohon calibration) goes wrong; few users today | reproduced | 01 |
+| 39 | P8 | scip wrapper appears to report maximization objectives with the opposite sign | suspected bug | scip users of maximization objectives see a negative objective, and anything built on it (hierarchical rhs, Cohon calibration) goes wrong; few users today | reproduced | 01 |
 | 40 | K9 | `spec_rl_ecosystem_targets()` rejects `criterion_a = "A2b"` | suspected bug | Red List of Ecosystems targets under criterion A2b cannot be set; an error with a confusing message | reproduced | 03 |
 | 41 | K10 | `spec_rule_targets()` cannot disable the cap with `NA` as documented | suspected bug | The cap on rule-based targets cannot be switched off as documented; users must use a very large cap instead | reproduced | 03 |
 | 42 | P12 | Parallel shuffle portfolio rejects problems with an empty last row | suspected bug | Parallel shuffle portfolios fail on problems the serial path solves; an error that pushes users back to slower serial runs | reproduced | 01 |
@@ -146,13 +149,13 @@ in itself.
 
 | rank | ID | finding | severity | likely consequence (speculative) | status | area |
 | --- | --- | --- | --- | --- | --- | --- |
-| 48 | T3 | Test oracles share formulas with the code; no brute-force optimality tests **D** | risk | Formulation errors like those suspected above can keep reaching releases unnoticed, and results already published with affected versions cannot be checked easily | read | 05 |
+| 48 | T3 | Compile tests share formulas with the code; no brute-force optimality tests; penalty tests check only solution properties **D** | risk | Formulation errors in penalty, connectivity and boundary code could pass the tests; objective files are better covered by hand-worked expected solutions (spot check) | read | 05 |
 | 49 | T2 | `R CMD check` runs no tests unless `NOT_CRAN=true` **D** | risk | Regressions can reach CRAN releases if a maintainer relies on plain `R CMD check`, and macOS-specific failures may never be seen | read | 05 |
 | 50 | K17 | `problem()` zero-value checks: absolute 1e-6 tolerance, whole-matrix check for rij inputs | risk | False "only zero values" alarms push users to rescale data needlessly or to ignore warnings; missed all-zero features later show up as infeasible solves or as C13 | reproduced | 03 |
 | 51 | K16 | Target functions: internal errors for zones, `get_target_method()` needs attached package, relative targets above 1 | risk | Internal-error messages for unsupported zone use, and relative targets above 1 that only surface as an infeasible solve, cost users time | reproduced | 03 |
 | 52 | T6 | scip, parallel and Windows highs tests never run in a normal loop | risk | Problems in the scip, parallel and Windows highs paths can ship undetected (P8 may be one) | reproduced | 05 |
 | 53 | T5 | Slowest tests (Cohon) use `tolerance = 300` and barely check results | risk | A regression in Cohon calibration (for example a penalty off by a factor of 2 or more) would pass the tests | reproduced | 05 |
-| 54 | K11 | `spec_wilson_targets()` accepts growth rates that give near-zero targets | risk | The most threatened populations (low growth, high variance) silently get near-zero targets, so the plan can leave out the species most in need | reproduced | 03 |
+| 54 | K11 | `spec_wilson_targets()` accepts growth rates that give near-zero targets | risk | The most threatened populations (low growth, high variance) can get near-zero targets without a message | reproduced | 03 |
 | 55 | P14 | SYMPHONY binary clamp recycles a logical index over continuous columns | risk | No shown effect today, but SYMPHONY users of hierarchical or warm-started workflows could get wrong constraint values if continuous columns follow the binary ones | reproduced (mechanism) | 01 |
 | 56 | M12 | Marxan import: duplicate `puvspr` rows summed silently; tab-separated `input.dat`; zone name check on wrong object | risk | A `puvspr.dat` concatenated twice doubles every feature amount (overstated representation), and a tab-separated `input.dat` can silently run with a boundary penalty of 0 | reproduced (item 1) | 04 |
 | 57 | C5 | `std::accumulate` with `int` seed in the multi-objective compiler | risk | Very large multi-objective problems (over 2^31 nonzeros) could crash or compile wrongly; unlikely for most users today | not reproduced | 02 |
@@ -163,11 +166,11 @@ in itself.
 | --- | --- | --- | --- | --- | --- | --- |
 | 58 | T4 | Every solve runs a full `gc()` via `system.time()`; dominates small solves and the test suite | perf | About 0.4 to 0.8 s lost per solve, multiplied by every solve in portfolios, importance scores, hierarchical and Cohon runs; the test suite takes roughly twice as long as needed, slowing development | reproduced | 05 |
 | 59 | P16 | `solve()` re-extracts and reshapes the compiled matrices several times per solve | perf | About 2 s of extra R work per solve at large sizes, multiplied in iterative methods | reproduced | 01 |
-| 60 | P15 | `problem()` builds a dense matrix per zone for feature columns | perf | Slow `problem()` and high peak memory for large data frame and `sf` inputs; may fail on laptops | reproduced | 01 |
+| 60 | P15 | `problem()` builds a dense matrix per zone for feature columns | perf | Extra peak memory (about 40% over a sparse build) and up to a few seconds in `problem()` for very large data frame and `sf` inputs (spot check) | reproduced | 01 |
 | 61 | C14 | `rcpp_connectivity()` is quadratic in planning units | perf | Connectivity summaries on large multi-zone problems take minutes to hours, so users may skip reporting connectivity | reproduced | 02 |
 | 62 | M11 | `eval_rare_richness_importance()` builds dense features x units matrices | perf | The importance method recommended for very large problems runs out of memory on exactly those problems | reproduced | 04 |
 | 63 | M10 | `approach_weights_matrix()` keeps equivalent rows; all-zero weights reach the solver | perf, minor suspected bug | Wasted solves in weighted sum and reference point runs; all-zero weights crash the solver with an unclear message | reproduced | 04 |
-| 64 | K14 | `rij_matrix()` `memory` argument does the opposite for rasters; `sf` default differs | perf, docs | Users who choose `memory = TRUE` to save memory on big rasters get the opposite and may run out of memory | reproduced | 03 |
+| 64 | K14 | `rij_matrix()` `memory` argument appears reversed for rasters; `sf` default differs | perf, docs | Users who choose `memory = TRUE` to save memory on big rasters get the opposite and may run out of memory | reproduced | 03 |
 | 65 | C4 | Sized constructor reserves 1e6 entries in eleven vectors (and swaps row/column sizes) | perf | About 180 MB of address space per compile, which adds up on small machines and in parallel workers | read | 02 |
 | 66 | C15 | `rcpp_branch_matrix()` rescans the edge list per ancestor step | perf | Phylogenetic objectives with unbalanced trees spend minutes building the branch matrix | reproduced | 02 |
 
@@ -202,7 +205,7 @@ Findings that share a root cause or a fix, and should be fixed together.
    `abs()` or "any nonzero" tests; add negative-cost and negative-data
    fixtures (T3).
 3. **Absolute 1e-6 thresholds** (P7, K17 item 1, K18 boundary rounding).
-   The same magnitude cut-off in three places, each wrong for data in
+   The same magnitude cut-off in three places, each a problem for data in
    coarse units. Remove or make relative together.
 4. **Solver wrapper inconsistency** (P2, P3, P6, P7, P8, P14, P17, T4,
    T6 scip coverage). Seven wrappers hand-build the same steps and each
@@ -221,7 +224,7 @@ Findings that share a root cause or a fix, and should be fixed together.
    first, then the approaches, with one oracle test per approach.
 7. **Copied validation in `spec_*` targets** (K8, K10, K18, plus K9, K11,
    K16 and K12 in the same files). Eight copies of the optional-`NA` cap
-   handling, two of them wrong. One helper and one test per optional
+   handling, two of them apparently slipped. One helper and one test per optional
    argument.
 8. **Contiguity formulation** (C9, K7). Same C++ rows; one decides which
    connected sets are allowed, the other the empty set. One ADR and one
@@ -234,7 +237,7 @@ Findings that share a root cause or a fix, and should be fixed together.
     cache key, the multi-problem path and the triplet conversion; fix M2
     and M15 together in `eval_boundary_summary()`.
 11. **Error plumbing** (M9, P11, K16 `get_target_method()`, T1). Wrong
-    `call` objects, a typo and a misnamed stub; all give users the wrong
+    `call` objects, a typo and a misnamed stub; all give users an unhelpful
     message. One small PR, plus a lint for `call = call`.
 12. **Tests that did not catch these findings** (T3 against C1 to C3, C6 to C13, K1,
     M1, M3; T5). T3's table maps each C finding to the test that ran the
@@ -257,9 +260,9 @@ behaviour in that spirit.
 | 1 | Solvers return a non-solution when the time limit is hit without an incumbent | P2 (+ P17 portfolio validity item) | large problems with a time limit get an empty or target-missing result formatted as a solution | per wrapper, return `NULL` unless the solver reports a feasible point; add a solver-independent feasibility check in `solve()` | |
 | 2 | `eval_boundary_summary()` and boundary penalties share a cache key | M2, M15 | summary off by `1 / max(boundary)` and penalties change with call order | separate keys, penalty rescales its own copy; handle `multi_problem()` | |
 | 3 | Absolute 1e-6 thresholds: highs drops small coefficients, `problem()` zero checks | P7, K17 | features in coarse units vanish under highs or trigger false warnings; all-zero features in rij inputs go unnoticed | remove or make thresholds relative; one per-feature zero check for every `problem()` method | |
-| 4 | Raster `boundary_matrix()`: non-square cells and single-row rasters | K5, K6 | boundary penalties and connectivity wrong on unprojected rasters; transects error | swap `xres`/`yres` assignment; build data frames with `rep()`; test against `sf` | |
-| 5 | Phylogenetic objectives match tips in the wrong direction | K1 | most real trees are not in feature order, so features get another species' branches | `match(feature_names, tip.label)` in three places; 3-cycle test | |
-| 6 | Helper functions modify the user's problem through shared R6 objects | M4, M5, P17 (shared start state) | calibration and summaries silently change later solves | deep-clone list fields before modifying; or a `ConservationProblem` deep-clone method | |
+| 4 | Raster `boundary_matrix()`: non-square cells and single-row rasters | K5, K6 | boundary penalties and connectivity affected on unprojected rasters; transects error | swap `xres`/`yres` assignment; build data frames with `rep()`; test against `sf` | |
+| 5 | Phylogenetic objectives match tips in the reverse direction | K1 | when a tree's tips are not in feature order, features get another species' branches | `match(feature_names, tip.label)` in three places; 3-cycle test | |
+| 6 | Helper functions modify the user's problem through shared R6 objects | M4, M5, P17 (shared start state) | calibration and summaries change later solves without a message | deep-clone list fields before modifying; or a `ConservationProblem` deep-clone method | |
 | 7 | Multi-zone edge cases: zero penalty, `NA` in one zone, `feature_units` | K2, K4, P13 | zone-specific `0` or `NA` disables penalties or neighbours everywhere | `any(abs(p) > 1e-50)`; `terra::allNA()` rule; recycle by features | |
 | 8 | Empty constraint rows: row index taken from the last `A_i` | C1, C2, C13, P12, P18 (validator) | an all-zero feature or objective drops or misplaces constraints | use the row count everywhere in C++; relax the R validator; zero-feature tests | |
 | 9 | Hierarchical approach tolerances: gurobi order and negative values | P4, P5 | results differ by solver and can be falsely infeasible | map `rel_tol` by solve order; use `abs(value)` for the degradation | |
@@ -302,9 +305,9 @@ design principle 1). Times are from the area files.
 | 1 | T4 | `system.time(..., gcFirst = FALSE)` in every wrapper | 0.4 to 0.8 s `gc()` per solve; four test files 129.7 s to 39.0 s (70%); suite likely well under half of 27 min | solutions unchanged, only the `runtime` attribute shifts; multiplies through portfolios, importance, hierarchical and Cohon |
 | 2 | C14 | single pass over nonzeros in `rcpp_connectivity()` | 40,000 units: 38.8 s to < 0.01 s | quadratic today; called per zone pair |
 | 3 | M11 | sparse rare-richness importance | 200,000 x 300: 8.9 s and 1.6 GB to 0.05 s | docs recommend it for > 100,000 units |
-| 4 | P15 | sparse per-zone rij build in `problem()` | 400,000 x 100: 5.9 s to 0.5 s; about 320 MB dense transpose avoided | data.frame and `sf` feature columns |
-| 5 | P16 | reuse extracted matrices; keep the solver model between iterations | about 2 s R work per solve at 638k rows | pays off in portfolios, replacement and rank importance, hierarchical and Cohon; do after T4 and the P17 helper layer |
-| 6 | C15 | parent-edge index in `rcpp_branch_matrix()` | caterpillar trees: 8,000 tips 61 s; random trees 0.08 s | only unbalanced trees |
+| 4 | P16 | reuse extracted matrices; keep the solver model between iterations | about 2 s R work per solve at 638k rows | pays off in portfolios, replacement and rank importance, hierarchical and Cohon; do after T4 and the P17 helper layer |
+| 5 | C15 | parent-edge index in `rcpp_branch_matrix()` | caterpillar trees: 8,000 tips 61 s; random trees 0.08 s | only unbalanced trees |
+| 6 | P15 | sparse per-zone rij build in `problem()` | 1,000,000 x 50: dense step 0.5 to 2.3 s slower and about 0.5 GB more peak memory than a sparse build (spot check; the earlier 5.9 s to 0.5 s compared the whole `problem()` call with the rij build alone) | data.frame and `sf` feature columns; lower payoff than first ranked |
 | 7 | M10 | dedupe weight rows on normalised weights | 3 problems: 21 of 112 solves wasted | changes the number of solutions returned, so check with Jeff and in `bench/` |
 | 8 | C4 | size reserves from the problem, fix the row/column swap | about 180 MB address space per `compile()` | no result change |
 | 9 | K14 | fix `memory` meaning in `rij_matrix()` | not measured | mainly a docs/behaviour fix |

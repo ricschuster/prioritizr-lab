@@ -2,9 +2,10 @@
 
 A prioritizr co-author suggested testing a few findings before sending
 them on, to get a sense of how much of the review is signal and how much
-is noise. This file reports that check. It does not change any finding;
-corrections it suggests are listed at the end and go into the wording
-pass on the review files.
+is noise. This file reports that check. The corrections it suggests,
+listed at the end, were applied to the review files in the same pull
+request, together with a wording pass that softened titles, severities
+and likely consequences.
 
 - **Target**: prioritizr at commit `e128ed9f` (9.0.1.2), the commit the
   review used, installed from a `git archive` into a separate library.
@@ -123,7 +124,7 @@ Noticed by the agents in passing, not checked further, not yet findings:
 - `tests/testthat/test_rij_matrix.R:132-135` builds the expected value for
   line units without `touches = TRUE`, unlike the code.
 
-## Corrections for the wording pass
+## Corrections (applied)
 
 - **K8**: title and severity should say that a numeric `NA` cap silently
   drops the common absolute target and a logical `NA` cap errors; drop
