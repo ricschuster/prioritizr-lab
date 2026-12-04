@@ -44,7 +44,8 @@ here; publishing anything to the upstream repo without Richard's say-so.
   Solvers: gurobi, highs, rcbc, cplexAPI, lpsymphony, Rsymphony.
 - This repo: Markdown docs, plus R scripts for benchmarks under `bench/`.
 - Local machine (WSL2, 16 cores, 15 GB RAM) has R 4.6.1 with gurobi, highs,
-  rcbc, sf, terra, exactextractr, testthat and devtools installed.
+  rcbc, scip, sf, terra, exactextractr, testthat and devtools installed
+  (scip is needed for `R CMD build`, which runs the vignettes).
 
 ## Where prioritizr lives
 
