@@ -1,10 +1,11 @@
-# Per-stage memory of solve() at NPLCC 500 m for CBC, HiGHS or Gurobi.
+# Per-stage memory of solve() at NPLCC (500 m by default) for CBC, HiGHS or Gurobi.
 # Run from the repo root.
-# Usage: Rscript bench/probes/solve_memory/solver_stages.R <lib> <min_set|boundary> <cbc|highs|gurobi> <stages|solve>
+# Usage: Rscript bench/probes/solve_memory/solver_stages.R <lib> <min_set|boundary> <cbc|highs|gurobi> <stages|solve> [size_m, default 500]
 # Peak per stage: VmHWM reset via /proc/self/clear_refs before each stage.
 # All solvers: 5% gap, one thread, prioritizr's other defaults.
 args <- commandArgs(TRUE)
 lib <- args[1]; scen <- args[2]; solver <- args[3]; mode <- args[4]
+size <- if (length(args) >= 5) args[5] else "500"
 .libPaths(c(lib, .libPaths()))
 suppressPackageStartupMessages(library(prioritizr))
 stopifnot(normalizePath(find.package("prioritizr")) ==
@@ -21,7 +22,7 @@ stage <- function(name, expr) {
   t0 <- proc.time()[[3]]
   v <- force(expr)
   t <- proc.time()[[3]] - t0
-  r <- data.frame(solver = solver, scenario = scen, stage = name,
+  r <- data.frame(solver = solver, scenario = scen, size_m = size, stage = name,
     rss_before = rss0, peak = st("VmHWM"), rss_after = st("VmRSS"), sec = t)
   r$added <- r$peak - r$rss_before
   out[[length(out) + 1]] <<- r
@@ -31,10 +32,10 @@ stage <- function(name, expr) {
 }
 
 d <- local({
-  pu <- readRDS("bench/data/nplcc/pu_500.rds")
+  pu <- readRDS(sprintf("bench/data/nplcc/pu_%s.rds", size))
   names(pu)[names(pu) == "pu"] <- "id"
   list(pu = pu, species = setdiff(names(pu), c("id", "cost")),
-    bd = readRDS("bench/data/nplcc/bd_500.rds"))
+    bd = readRDS(sprintf("bench/data/nplcc/bd_%s.rds", size)))
 })
 p <- problem(d$pu, d$species, cost_column = "cost") %>%
   add_min_set_objective() %>% add_relative_targets(0.1) %>%
@@ -66,5 +67,6 @@ o <- do.call(rbind, lapply(out, function(x) {
   x
 }))
 write.csv(o, sprintf(
-  file.path(Sys.getenv("PROBE_OUT", tempdir()), "mem_%s_%s_%s_%s.csv"),
-  basename(lib), solver, scen, mode), row.names = FALSE)
+  file.path(Sys.getenv("PROBE_OUT", tempdir()), "mem_%s_%s_%s_%s%s.csv"),
+  basename(lib), solver, scen, mode,
+  if (size == "500") "" else paste0("_", size)), row.names = FALSE)
