@@ -132,6 +132,46 @@ out of C++ the same way. Only the solve differs:
   attempt with a one-hour `timeout` was lost when the wrapper was stopped,
   so this is the second run.
 
+## 200 m min set with HiGHS and Gurobi
+
+Added 2026-12-05. `solver_stages.R` now takes the planning unit size as a
+fifth argument; the runs below use `200`. Same prioritizr build, solver
+settings and machine as above (15 GiB, about 13 GiB available at the
+start). Min set only: A is 72 x 606,180 with 43.6 million nonzeros, 5.9
+times the 500 m problem in both planning units and nonzeros. The presolve
+check fails at this size (costs above 1e6); `force = TRUE` solves anyway,
+as at 500 m. One run per solver and mode.
+
+**Both fit in 15 GiB.** A plain `solve(force = TRUE)` peaks at 9.6 GiB
+(Gurobi, 113 s) and 9.4 GiB (HiGHS, 295 s), with no swap used. That is
+below the 11 to 12 GiB estimated from 500 m.
+
+| Stage | Gurobi: in use before (MiB) | peak | added | time (s) | HiGHS: in use before (MiB) | peak | added | time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| data and problem built | 1,352 | | | | 1,354 | | | |
+| `compile()` | 1,352 | 3,034 | 1,682 | 3.5 | 1,354 | 3,041 | 1,687 | 4.2 |
+| presolve check | 2,401 | 4,733 | 2,332 | 8.6 | 2,408 | 4,740 | 2,331 | 10.1 |
+| solver `calculate()` | 2,402 | 4,751 | 2,350 | 3.6 | 2,404 | 4,735 | 2,331 | 5.1 |
+| solver `run()` | 2,919 | 9,613 | 6,693 | 90.4 | 2,930 | 9,393 | 6,463 | 275.0 |
+
+| Solver | Whole solve peak (MiB) | time (s) | objective |
+| --- | ---: | ---: | ---: |
+| Gurobi | 9,617 | 113.4 | 2,200,438,360 |
+| HiGHS | 9,396 | 294.8 | 2,098,036,378 |
+
+- **R holds less than estimated, the solvers take more.** When the solver
+  starts, R holds 2.9 GiB, not the 6 GiB scaled from 500 m (1.0 GiB there).
+  The solvers add 6.5 GiB (HiGHS) and 6.7 GiB (Gurobi), against the 5.4
+  and 5.8 GiB estimated: about 155 to 160 bytes per nonzero at 200 m,
+  against 130 to 140 at 500 m. So solver memory grew a little faster than
+  the problem; R's share grew slower.
+- **Headroom is about 3.5 GiB** on this machine. The boundary scenario was
+  not run: by the 500 m ratio (boundary adds about 1.8 times the min set's
+  solver memory) it would need about 12 GiB for the solver alone plus R's
+  share, which does not fit.
+- **Objectives differ within the gap.** Gurobi stopped 4.9% above HiGHS,
+  which a 5% gap allows. As at 500 m, this is not a solver comparison.
+
 ## What this means
 
 1. **prioritizr's own code is not where the 4 GiB goes.** Cutting the extra
@@ -153,12 +193,11 @@ out of C++ the same way. Only the solve differs:
    scenario might fit on a 32 GiB machine; the boundary scenario (about
    36 GiB by default, 22 GiB with preprocessing off) would be tight there.
    The 64 GiB recommendation stands for CBC.
-4. **With HiGHS or Gurobi, the 200 m min set might fit in 15 GiB.** By the
-   same unverified linear scaling, about 6 GiB held by R plus about 5.4 GiB
-   (HiGHS) or 5.8 GiB (Gurobi) for the solver, so 11 to 12 GiB. That would
-   be tight and is worth one try before renting a bigger machine. The
-   boundary scenario (about 16 GiB with either) would not fit, and HiGHS
-   would be slow on it.
+4. **With HiGHS or Gurobi, the 200 m min set fits in 15 GiB** (measured,
+   see above: 9.4 and 9.6 GiB peak). The linear estimate (11 to 12 GiB)
+   was too high for R's share and too low for the solvers'. The boundary
+   scenario at 200 m still needs a bigger machine with any solver, and
+   HiGHS would be slow on it.
 5. **Upstream of prioritizr:** the fixed cost comes from `CbcMain1()` and
    its clones. A leaner path in rcbc (building `CbcModel` directly instead
    of going through `CbcMain1()`) might use less memory, but that is rcbc's
@@ -166,6 +205,8 @@ out of C++ the same way. Only the solve differs:
 
 ## Not done
 
+- HiGHS and Gurobi at 200 m: min set only, no boundary scenario (would
+  not fit in 15 GiB) and no CBC run (killed at 14.4 GiB in the bench).
 - HiGHS and Gurobi were measured at stage level only (one run each); the
   CBC option sweep and RSS trace were not repeated for them, and the bench
   levels still use CBC.

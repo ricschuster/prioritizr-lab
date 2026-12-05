@@ -146,8 +146,10 @@ and `timing = FALSE`; see the header of `scenarios/level_1.R`.
 - NPLCC memory: one 500 m solve peaks at 5.3 GiB, mostly inside CBC
   (`docs/design/03_solve_memory.md`, probes in `probes/solve_memory/`;
   HiGHS and Gurobi peak at about 2 GiB on the same solve). The 200 m min set solve
-  was killed at 14.4 GiB on this 15 GiB machine and needs about 30 GiB;
-  the boundary scenario needs more. Run level 4's 200 m scenarios only on a
+  with CBC was killed at 14.4 GiB on this 15 GiB machine and needs about
+  30 GiB; the boundary scenario needs more. With HiGHS or Gurobi the 200 m
+  min set fits here (9.4 and 9.6 GiB peak; `solver_stages.R` with size
+  `200`), but the bench levels use CBC. Run level 4's 200 m scenarios only on a
   machine with 64 GiB or more, and rerun the noise floor there first, since
   timings only compare within one machine.
 - NPLCC uses a 5% gap, as the published benchmark did; identical problems
