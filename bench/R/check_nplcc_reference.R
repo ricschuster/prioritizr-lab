@@ -108,7 +108,7 @@ out_dir <- bench_path("results", sprintf("%s_nplcc_reference_%s",
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 utils::write.csv(res, file.path(out_dir, "reference.csv"), row.names = FALSE)
 
-fmt <- function(x) ifelse(is.finite(x), format(round(x), big.mark = ",", scientific = FALSE), "-")
+fmt <- function(x) ifelse(is.finite(x), format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE), "-")
 lines <- c(
   sprintf("# NPLCC against the published 2022 benchmark, prioritizr %s", ref),
   "",
