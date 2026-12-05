@@ -11,8 +11,10 @@ Almost all of the extra memory is inside CBC, not in prioritizr. In the
 4.2 GiB. Most of CBC's share is its own copies of the model: about
 2.2 GiB even with preprocessing, cuts and heuristics all switched off. CBC's
 preprocessing adds 1.7 GiB on top of that. prioritizr could save at most a
-few hundred MiB by changing its own code. The one large saving needs no code
-change: `add_cbc_solver(control = list(preprocess = "off"))`.
+few hundred MiB by changing its own code. Two large savings need no code
+change: `add_cbc_solver(control = list(preprocess = "off"))` (39% less),
+or another solver: HiGHS and Gurobi add about 1 GiB where CBC adds 4.2
+(HiGHS was much slower on the boundary scenario).
 
 ## Setup
 
@@ -96,6 +98,40 @@ a time.
   (2,951,805,883 min set; 2,951,814,343.5 boundary). That is one problem
   each; it says nothing general about solution changes.
 
+## Other solvers: HiGHS and Gurobi
+
+Added 2026-12-05. `solver_stages.R` runs the same stages with
+`add_cbc_solver()`, `add_highs_solver()` or `add_gurobi_solver()`, each with
+a 5% gap, one thread and prioritizr's other defaults. Same prioritizr build
+and scenarios as above; highs 1.14.0.2 (R package), gurobi 13.0.3. One run
+each. CBC through this script gives the same 4,194 MiB on the min set as
+`stages.R` above.
+
+Stages before the solver (`compile()`, presolve check, `calculate()`) are
+the same for all three within 30 MiB: each solver's `calculate()` copies A
+out of C++ the same way. Only the solve differs:
+
+| Solver | Min set: added peak (MiB) | time (s) | objective | Boundary: added peak (MiB) | time (s) | objective |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CBC | 4,194 | 18.0 | 2,951,805,883 | 5,856 | 41.6 | 2,951,814,343.5 |
+| HiGHS | 923 | 38.8 | 2,951,805,883 | 1,700 | 1,946.1 | 2,951,814,345.5 |
+| Gurobi | 978 | 13.2 | 3,060,312,395 | 1,757 | 47.3 | 3,060,543,766.5 |
+
+- **CBC needs about 4 times the memory of HiGHS or Gurobi** on the min set
+  (4.2 GiB against 0.9 and 1.0 GiB), and 3.3 times Gurobi's on the
+  boundary scenario. Even with preprocessing off (2.7 GiB, see above) CBC
+  stays well above both.
+- **Peak for a whole solve** (R plus solver) at 500 m min set: CBC
+  5.3 GiB, HiGHS 2.0 GiB, Gurobi 2.0 GiB.
+- **Objectives differ within the gap.** HiGHS stopped at the same
+  solution as CBC; Gurobi stopped at one 3.7% worse, which a 5% gap allows.
+  The objective values are not a solver comparison.
+- **HiGHS is slow on the boundary scenario:** 32 minutes against 42 s
+  (CBC) and 47 s (Gurobi). Its memory stayed at about 2.0 GiB for at least
+  the first 30 minutes and rose to its 2.8 GiB peak near the end. A first
+  attempt with a one-hour `timeout` was lost when the wrapper was stopped,
+  so this is the second run.
+
 ## What this means
 
 1. **prioritizr's own code is not where the 4 GiB goes.** Cutting the extra
@@ -116,16 +152,23 @@ a time.
    6 GiB held by R when CBC starts. Neither fits in 15 GiB. With preprocessing off, the min set
    scenario might fit on a 32 GiB machine; the boundary scenario (about
    36 GiB by default, 22 GiB with preprocessing off) would be tight there.
-   The 64 GiB recommendation stands.
-4. **Upstream of prioritizr:** the fixed cost comes from `CbcMain1()` and
+   The 64 GiB recommendation stands for CBC.
+4. **With HiGHS or Gurobi, the 200 m min set might fit in 15 GiB.** By the
+   same unverified linear scaling, about 6 GiB held by R plus about 5.4 GiB
+   (HiGHS) or 5.8 GiB (Gurobi) for the solver, so 11 to 12 GiB. That would
+   be tight and is worth one try before renting a bigger machine. The
+   boundary scenario (about 16 GiB with either) would not fit, and HiGHS
+   would be slow on it.
+5. **Upstream of prioritizr:** the fixed cost comes from `CbcMain1()` and
    its clones. A leaner path in rcbc (building `CbcModel` directly instead
    of going through `CbcMain1()`) might use less memory, but that is rcbc's
    code, not prioritizr's, and out of scope here.
 
 ## Not done
 
-- HiGHS and Gurobi were not measured; this note is about CBC only, which is
-  what the published benchmark and levels 3 and 4 use.
+- HiGHS and Gurobi were measured at stage level only (one run each); the
+  CBC option sweep and RSS trace were not repeated for them, and the bench
+  levels still use CBC.
 - No heap profiler (heaptrack, valgrind) is installed, so CBC's internal
   split is from option toggles and an RSS trace, not per-allocation data.
 - `preprocess off` was not run on the regression set or at other sizes.
