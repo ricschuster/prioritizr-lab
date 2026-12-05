@@ -7,7 +7,8 @@ the reasoning behind every threshold, is in
 datasets are fixed by
 [ADR 0004](../docs/decisions/0004-benchmark-datasets.md).
 
-Levels 1 and 2 are built. Levels 3 and 4 (NPLCC) come next.
+All four levels are built. Level 4's 200 m scenarios need a machine with
+64 GiB of RAM or more (see Known limits).
 
 ## Run it
 
@@ -20,6 +21,13 @@ Rscript bench/R/prepare_data.R
 # compare a candidate commit or branch with a baseline
 Rscript bench/run.R --level 1 --baseline e128ed9f --candidate perf/t4-gcfirst
 Rscript bench/run.R --level 2 --baseline e128ed9f --candidate perf/t4-gcfirst
+
+# levels 3 and 4: NPLCC (about 5 minutes and 4.7 GiB, once; downloads 1.5 GB)
+Rscript bench/R/prepare_nplcc.R
+Rscript bench/R/check_nplcc_reference.R e128ed9f   # once: against the 2022 results
+Rscript bench/run.R --level 3 --baseline e128ed9f --candidate perf/t4-gcfirst
+Rscript bench/run.R --level 4 --baseline e128ed9f --candidate perf/t4-gcfirst \
+  --scenarios '_(5000|1500|500)_'                   # all sizes need 64 GiB
 ```
 
 Each run prints progress, writes `bench/results/<date>_<baseline>_<candidate>_L<level>/`
@@ -28,7 +36,15 @@ and exits with status 0 on PASS, 1 on FAIL. Other options (`--scenarios`,
 `--out`)
 are listed at the top of `run.R`.
 
-A change passes when levels 1 and 2 both pass.
+A change passes when levels 1 and 2 both pass. Levels 3 and 4 supply the
+numbers for a performance PR and also check compiled problems.
+
+| level | data | scenarios | default timing runs | time |
+| --- | --- | --- | --- | --- |
+| 1 | brute force, simulated | 73 checks (cbc, highs, gurobi) | none | about 2 min |
+| 2 | Washington, Tasmania | 18 checks, 14 timed (cbc) | 5 per version | about 2.5 h |
+| 3 | NPLCC 500 m | min set, min set with boundary penalty, cbc | 5 per version | under 1 h |
+| 4 | NPLCC 5000, 1500, 500, 200 m | the same at each size | 3 per version | hours |
 
 ## What it does
 
@@ -39,7 +55,8 @@ A change passes when levels 1 and 2 both pass.
    worker processes (`--jobs` per version, 4 at level 1 and 2 at level 2,
    all in parallel: checks are not timed). Level 1 takes about 2 minutes.
    At level 2 each worker peaks at 2 to 3 GiB, so on a 15 GiB machine do
-   not raise `--jobs` above 2.
+   not raise `--jobs` above 2. At levels 3 and 4 there is one worker per
+   version and the baseline's checks finish before the candidate's start.
    For each check:
    - the compiled problem (`compile()` or `multi_compile()`) is fingerprinted:
      `A` (slots as stored, explicit zeros count), `obj`, `rhs`, `sense`,
@@ -81,10 +98,15 @@ R/data.R              dataset loaders, tiny brute-force data, manifest check
 R/fingerprint.R       compiled problem canonical form and comparison
 R/worker.R            what each child process runs
 R/report.R            verdicts and summary.md
-R/prepare_data.R      one-time data preparation
+R/prepare_data.R      one-time data preparation (levels 1 and 2)
+R/prepare_nplcc.R     one-time NPLCC preparation (levels 3 and 4)
+R/check_nplcc_reference.R  NPLCC objectives against the 2022 benchmark
 scenarios/level_1.R   brute-force and simulated data (cbc, highs, gurobi)
 scenarios/level_2.R   Washington and Tasmania (cbc)
-data-manifest.csv     SHA-256 of every prepared data file (committed)
+scenarios/level_3.R   NPLCC 500 m (cbc)
+scenarios/level_4.R   NPLCC at four sizes (cbc)
+data-manifest.csv     SHA-256 of prepared data, levels 1 and 2 (committed)
+data-manifest-nplcc.csv  the same for NPLCC, levels 3 and 4 (committed)
 data/                 prepared data (git-ignored)
 lib/                  installed builds (git-ignored)
 cache/                cached baseline check results (git-ignored)
@@ -121,5 +143,12 @@ and `timing = FALSE`; see the header of `scenarios/level_1.R`.
   R-side randomness (shuffle portfolios).
 - Peak memory is the process high water mark after each stage, so it is
   cumulative: the peak for `solve` includes everything before it.
+- NPLCC memory: one 500 m solve peaks at 5.3 GiB. The 200 m min set solve
+  was killed at 14.4 GiB on this 15 GiB machine and needs about 30 GiB;
+  the boundary scenario needs more. Run level 4's 200 m scenarios only on a
+  machine with 64 GiB or more, and rerun the noise floor there first, since
+  timings only compare within one machine.
+- NPLCC uses a 5% gap, as the published benchmark did; identical problems
+  must still match within 1e-6 (CBC on one thread is deterministic).
 - Gurobi checks are skipped, not failed, when both versions give the same
   error (for example no licence); the same holds for HiGHS.

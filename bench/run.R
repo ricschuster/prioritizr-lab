@@ -3,18 +3,21 @@
 #   Rscript bench/run.R --level 2 --baseline e128ed9f --candidate perf/t4-gcfirst
 #
 # Options:
-#   --level N            1 or 2 (3 and 4 come with the NPLCC data)
+#   --level N            1 to 4 (3 and 4 need bench/R/prepare_nplcc.R)
 #   --baseline REF       prioritizr commit, branch or tag (in ../prioritizr)
 #   --candidate REF      as above; may equal the baseline (noise floor run)
-#   --repeats N          timing runs per version (default: 0 at level 1, 5 at 2)
+#   --repeats N          timing runs per version (default: 0 at level 1, 5 at
+#                        2 and 3, 3 at 4)
 #   --scenarios REGEX    only scenarios whose name matches
 #   --solvers LIST       only these solvers, comma separated (cbc,highs,gurobi)
 #   --no-cache           recheck the baseline even if cached results exist
 #   --time-limit SEC     solver time limit per solve (default 600)
 #   --timeout SEC        wall limit per check or timing run (default 1800)
 #   --jobs N             check workers per version, run in parallel
-#                        (default 4 at level 1, 2 at level 2); timing runs
-#                        are always one at a time
+#                        (default 4 at level 1, 2 at level 2, 1 at 3 and 4);
+#                        at levels 3 and 4 the baseline's checks finish
+#                        before the candidate's start, to bound memory;
+#                        timing runs are always one at a time
 #   --out DIR            results directory (default bench/results/<date>_...)
 
 local({
@@ -51,11 +54,11 @@ for (k in c("level", "baseline", "candidate")) {
   if (is.null(opts[[k]])) stop("--", k, " is required")
 }
 level <- as.integer(opts$level)
-if (!level %in% 1:2) stop("--level must be 1 or 2 for now")
-repeats <- as.integer(if (is.null(opts$repeats)) c(0, 5)[level] else opts$repeats)
+if (!level %in% 1:4) stop("--level must be 1, 2, 3 or 4")
+repeats <- as.integer(if (is.null(opts$repeats)) c(0, 5, 5, 3)[level] else opts$repeats)
 time_limit <- as.numeric(if (is.null(opts$time_limit)) 600 else opts$time_limit)
 timeout <- as.numeric(if (is.null(opts$timeout)) 1800 else opts$timeout)
-jobs <- as.integer(if (is.null(opts$jobs)) c(4, 2)[level] else opts$jobs)
+jobs <- as.integer(if (is.null(opts$jobs)) c(4, 2, 1, 1)[level] else opts$jobs)
 
 # --- builds and data ------------------------------------------------------------
 
@@ -68,7 +71,7 @@ libs <- list(
   candidate = install_build(cand_sha)
 )
 shas <- list(baseline = base_sha, candidate = cand_sha)
-check_data_manifest()
+check_data_manifest(level)
 
 scen_env <- new.env()
 sys.source(bench_path("scenarios", sprintf("level_%d.R", level)), envir = scen_env)
@@ -103,7 +106,7 @@ env <- list(
   candidate_ref = opts$candidate, candidate_sha = cand_sha,
   level = level, repeats = repeats, time_limit = time_limit,
   packages = as.list(stats::setNames(vapply(dep_pkgs, pkg_version, ""), dep_pkgs)),
-  data_manifest_sha256 = sha256_file(bench_path("data-manifest.csv"))
+  data_manifest_sha256 = sha256_file(bench_path(data_manifest_file(level)))
 )
 # cached check results are only reused under the same R, dependencies,
 # data, bench code (helpers and this level's scenarios) and time limit
@@ -229,14 +232,11 @@ collect_results <- function(plan, err) {
   results
 }
 
-run_all_checks <- function(pairs) {
-  plans <- list(baseline = check_todo("baseline", pairs),
-                candidate = check_todo("candidate", pairs))
-  workers <- lapply(plans, start_workers)
-  procs <- unlist(workers, recursive = FALSE)
-  n_tasks <- sum(vapply(plans, function(p) length(p$todo), integer(1)))
+# Start workers, stream their output and wait; returns the error text of any
+# worker that exited badly (or "timeout").
+wait_workers <- function(procs, n_tasks) {
+  if (!length(procs)) return(NULL)
   deadline <- Sys.time() + timeout * max(1, ceiling(n_tasks / max(1, length(procs))))
-  # stream worker output while waiting
   while (any(vapply(procs, function(p) p$is_alive(), logical(1)))) {
     for (p in procs) {
       out <- tryCatch(p$read_output_lines(), error = function(e) character())
@@ -258,7 +258,24 @@ run_all_checks <- function(pairs) {
       sprintf("exit status %s", format(p$get_exit_status()))
     }
   }))), collapse = "; ")
-  lapply(plans, collect_results, err = if (nzchar(err)) err else "timeout")
+  if (nzchar(err)) err else "timeout"
+}
+
+run_all_checks <- function(pairs) {
+  plans <- list(baseline = check_todo("baseline", pairs),
+                candidate = check_todo("candidate", pairs))
+  n_todo <- function(p) length(p$todo)
+  if (level >= 3) {
+    # NPLCC problems are large: one version's workers at a time
+    errs <- lapply(plans, function(p) wait_workers(start_workers(p), n_todo(p)))
+  } else {
+    workers <- lapply(plans, start_workers)
+    err <- wait_workers(unlist(workers, recursive = FALSE),
+                        sum(vapply(plans, n_todo, integer(1))))
+    errs <- list(baseline = err, candidate = err)
+  }
+  mapply(function(p, e) collect_results(p, err = if (is.null(e)) "timeout" else e),
+         plans, errs, SIMPLIFY = FALSE)
 }
 
 # --- checks -----------------------------------------------------------------------

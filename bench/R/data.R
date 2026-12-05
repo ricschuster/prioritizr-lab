@@ -1,18 +1,38 @@
 # Data loaders, run in the child process. Each returns a named list that
 # scenario build functions receive as `d`.
 
-check_data_manifest <- function() {
-  m <- utils::read.csv(bench_path("data-manifest.csv"), stringsAsFactors = FALSE)
+# Levels 1 and 2 use bench/data-manifest.csv (prepare_data.R); levels 3 and 4
+# use bench/data-manifest-nplcc.csv (prepare_nplcc.R), restricted to the
+# prepared files of the sizes they load, so a run never hashes the 1.5 GB zip.
+data_manifest_file <- function(level) {
+  if (level <= 2) "data-manifest.csv" else "data-manifest-nplcc.csv"
+}
+
+nplcc_sizes <- function(level) if (level == 3) 500 else c(5000, 1500, 500, 200)
+
+check_data_manifest <- function(level = 1) {
+  mf <- data_manifest_file(level)
+  script <- if (level <= 2) "prepare_data.R" else "prepare_nplcc.R"
+  if (!file.exists(bench_path(mf))) {
+    stop("no ", mf, " (run Rscript bench/R/", script, ")")
+  }
+  m <- utils::read.csv(bench_path(mf), stringsAsFactors = FALSE)
+  if (level >= 3) {
+    used <- sprintf("nplcc/%s_%d.rds", rep(c("pu", "bd"), each = length(nplcc_sizes(level))),
+                    nplcc_sizes(level))
+    m <- m[m$file %in% used, , drop = FALSE]
+    if (nrow(m) != length(used)) stop(mf, " lacks some of: ", paste(used, collapse = ", "))
+  }
   paths <- bench_path("data", m$file)
   missing <- m$file[!file.exists(paths)]
   if (length(missing)) {
-    stop("missing prepared data (run Rscript bench/R/prepare_data.R): ",
+    stop("missing prepared data (run Rscript bench/R/", script, "): ",
          paste(missing, collapse = ", "))
   }
   got <- vapply(paths, sha256_file, character(1))
   bad <- m$file[got != m$sha256]
   if (length(bad)) {
-    stop("prepared data does not match bench/data-manifest.csv: ",
+    stop("prepared data does not match bench/", mf, ": ",
          paste(bad, collapse = ", "))
   }
   invisible(TRUE)
@@ -133,6 +153,21 @@ load_dataset <- function(name) {
         amount_columns = names(amounts)[-1]
       )
     },
-    stop("unknown dataset: ", name)
+    if (grepl("^nplcc_[0-9]+$", name)) {
+      # NPLCC at one planning unit size (bench/R/prepare_nplcc.R): a
+      # data.frame (pu, cost, 72 species columns) and its boundary matrix,
+      # unscaled as in the published benchmark
+      size <- sub("^nplcc_", "", name)
+      pu <- readRDS(bench_path("data", "nplcc", sprintf("pu_%s.rds", size)))
+      # problem() wants an id column; the 2021 data calls it pu
+      names(pu)[names(pu) == "pu"] <- "id"
+      list(
+        pu = pu,
+        species = setdiff(names(pu), c("id", "cost")),
+        boundary = readRDS(bench_path("data", "nplcc", sprintf("bd_%s.rds", size)))
+      )
+    } else {
+      stop("unknown dataset: ", name)
+    }
   )
 }
