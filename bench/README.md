@@ -143,7 +143,8 @@ and `timing = FALSE`; see the header of `scenarios/level_1.R`.
   R-side randomness (shuffle portfolios).
 - Peak memory is the process high water mark after each stage, so it is
   cumulative: the peak for `solve` includes everything before it.
-- NPLCC memory: one 500 m solve peaks at 5.3 GiB. The 200 m min set solve
+- NPLCC memory: one 500 m solve peaks at 5.3 GiB, mostly inside CBC
+  (`docs/design/03_solve_memory.md`, probes in `probes/solve_memory/`). The 200 m min set solve
   was killed at 14.4 GiB on this 15 GiB machine and needs about 30 GiB;
   the boundary scenario needs more. Run level 4's 200 m scenarios only on a
   machine with 64 GiB or more, and rerun the noise floor there first, since
