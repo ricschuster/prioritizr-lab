@@ -200,20 +200,36 @@ checked against a recorded SHA-256.
 - **Washington** and **Tasmania** come from `prioritizrdata` (0.3.3 here).
   To keep the data fixed across prioritizr versions, they are loaded once
   and saved as files in `bench/data/` with their hashes recorded.
-- **NPLCC** follows `prioritizr/benchmark` at commit `586e2a74`:
-  `code/R/analysis/01-import-data.R` and `02-prepare-data.R` read the
-  100 m cost and occupancy CSV (3.3 GB uncompressed, in the downloaded
-  zip) and the planning unit raster (`data/raw/planning-units/nplcc_planning_units.tif`,
-  2 MB, to be downloaded at that commit), aggregate to 5000, 1500, 500 and
-  200 m with `terra::aggregate(fun = "max")`, sum occupancy per new unit,
-  rescale cost to a maximum of 10,000 and build rescaled boundary
-  matrices. Our port of those steps must reproduce the published planning
-  unit counts (1,478; 12,902; 102,242; 606,180) before it is used.
+- **NPLCC** follows `prioritizr/benchmark` at commit `5390240d` (tags
+  v0.0.4 and v0.0.5), the code that produced the published 2022 results
+  (release v0.0.5, `results.rda`). An earlier draft of this note named
+  `586e2a74` (December 2023), but that commit's data preparation came after
+  those results and differs from it: it rescales costs to a maximum of
+  10,000 and rescales boundary data, while the published objectives (about
+  1e9 to 1e10) need unscaled costs. `bench/R/prepare_nplcc.R` ports
+  `5390240d`'s `01-import-data.R` and `02-prepare-data.R`. It reads the
+  100 m cost and occupancy CSV (3.3 GB uncompressed, release v0.0.1) and
+  the planning unit raster, aggregates to 5000, 1500, 500 and 200 m with
+  max() (`na.rm = TRUE`, as `raster::aggregate()` did), uses the coarse
+  cell number as the planning unit id, and sums cost and occupancy per
+  coarse cell. Costs and boundary data are not rescaled. One departure: boundary
+  matrices are made with the installed prioritizr's `boundary_matrix()`
+  (9.0.1), because prioritizr 8.0.0 changed its output format. The port
+  reproduces the published planning unit counts (1,478; 12,902; 102,242;
+  606,180) and total cost (2,139,323,313,981). It takes about 5 minutes and
+  peaks at 4.7 GiB. Prepared files go into `bench/data-manifest-nplcc.csv`,
+  which only levels 3 and 4 check, and only for the sizes they load.
 
-Before comparing with the 2022 numbers, the harness solves the published
-min set scenarios with the current prioritizr and checks the objective
-values against the v0.0.5 `results.rda`. That answers the open risk that
-the current version may build those problems differently.
+`bench/R/check_nplcc_reference.R` solves the published min set problems
+(10% relative targets, CBC on one thread, 5% gap, boundary penalties 0,
+1e-5 and 1e-3) with the current prioritizr. It checks each objective against
+the v0.0.5 `results.rda`. That answers the open risk that the current version
+may build those problems differently: on `e128ed9f` every objective at 5000
+and 1500 m equals the published CBC value to the unit, except the 1e-3
+penalty runs, which differ by 6 to 10 in about 5e9 (a different solution
+within the gap). At 500 m the min set objective also matches. In 2022 CBC
+errored on the 500 and 200 m penalty runs; on `e128ed9f` it solves the 500 m
+ones in about 35 s.
 
 The NPLCC 200 m data fits in memory on the local machine (15 GB) for one
 process at a time; levels 3 and 4 never run scenarios in parallel.
@@ -379,3 +395,37 @@ Where `bench/` departs from the sections above, and why:
   spread is about 1 to 3% for solve and build, and peak memory varies by
   a few MiB. A minimum effect size (for example 5%) alongside the
   non-overlap rule would remove such flags; not added yet.
+
+## As built (levels 3 and 4, 2026-12-05)
+
+- **Data and reference check**: see "Data" above. The port follows
+  benchmark commit `5390240d`, not `586e2a74`, and matches the published
+  counts, total cost and CBC objectives.
+- **Separate manifest.** NPLCC files are recorded in
+  `bench/data-manifest-nplcc.csv`, and a run hashes only the files of the
+  sizes it loads (level 3: 500 m; level 4: all four). Levels 1 and 2 never
+  see NPLCC files, so preparing them does not invalidate their cache.
+- **`id` column.** Current `problem()` wants an `id` column in a data.frame
+  of planning units; the 2021 data calls it `pu`, so the loader renames it
+  and leaves the prepared files as they were.
+- **Scenarios.** Level 3: `nplcc_500_min_set` and
+  `nplcc_500_min_set_boundary` (penalty 1e-3), CBC, 5% gap as published.
+  Level 4: the same two recipes at 5000, 1500, 500 and 200 m.
+- **Checks one version at a time.** At levels 3 and 4 the baseline's check
+  workers finish before the candidate's start (`--jobs` defaults to 1), so
+  two large problems are never in memory together.
+- **Memory, and the 200 m limit.** At 500 m one solve peaks at 5.3 GiB
+  (min set) and 6.9 GiB (boundary), of which 1.1 GiB is reached by
+  `compile()`: the solve step itself adds about 4 GiB, which is worth a
+  look in workstream 2. The 200 m min set solve was killed for lack of
+  memory at 14.4 GiB on this machine (15 GiB for WSL2); scaled from 500 m
+  it needs about 30 GiB, the boundary scenario more. Level 4's 200 m
+  scenarios therefore need a machine with 64 GiB or more (128 GiB to run
+  both versions' checks side by side), and its own noise floor run first.
+  Everything else in levels 3 and 4 runs here.
+- **Noise floor (`e128ed9f` against itself, level 3, 2026-12-05).** Both
+  checks pass (problems identical, objectives match), all 20 timing runs
+  finish, and all 10 compared stages are within noise, in about 16
+  minutes. Min set solves in 17 s (solver 13 s), the boundary scenario in
+  41 s (solver 36 s); spread is about 1 to 3% for solve, and peak memory
+  is identical to the MiB.
