@@ -37,7 +37,7 @@ process. "Added" is the peak during the stage above the memory in use when
 it started.
 
 | Stage | Code at `e128ed9f` | In use before (MiB) | Peak (MiB) | Added (MiB) |
-|---|---|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: |
 | data and problem built | | 605 | | |
 | `compile()` | `R/solve.R:304` | 605 | 943 | 337 |
 | presolve check | `R/solve.R:314`, `R/run_presolve_check.R:60` | 836 | 1,311 | 475 |
@@ -64,7 +64,7 @@ prioritizr builds (saved by `save_model.R`), with one CBC option changed at
 a time.
 
 | CBC options (added to prioritizr's) | Min set: added peak (MiB) | time (s) | Boundary: added peak (MiB) | time (s) |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | none (as prioritizr runs it) | 4,441 | 14.5 | 6,047 | 36.4 |
 | `preprocess off` | 2,701 | 8.5 | 3,664 | 60.3 |
 | `preprocess off`, `heuristicsOnOff off`, `cuts off`, `maxNodes 0` (root LP only) | 2,183 | 5.5 | 3,054 | 25.1 |
