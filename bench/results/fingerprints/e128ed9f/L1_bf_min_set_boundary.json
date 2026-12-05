@@ -1,0 +1,27 @@
+{
+  "prioritizr_sha": "e128ed9f0019abfac9187a65116a06870fd11f89",
+  "scenario": "bf_min_set_boundary",
+  "level": 1,
+  "hash": "1a5d24f53e4762e8ce1c3c38348b33ea258ba78aadf8e8a1bf23a1e6b9bc3335",
+  "components": {
+    "dims": "d16a0c52af7ac2c1170ecc035fd025452cde643e6f0d201c0995db140db61b56",
+    "counts": "23c727a7327e0fb2cded061712b31ff3ba1b14e00229e0f8aff8b816d5794ea1",
+    "obj_id": "ec64fbb36b902ec70eab0fbd6873945da30d4f1b48bd633e3e94bec5c3ebffbe",
+    "modelsense": "cbc39483deea0d7f5dc0dd779afe7d0d39808730551e47b1e599efc9da3c66bd",
+    "obj": "5880b7997c3c37048984b32bd2cfef4093f0e4bc5ac9ec61978958cb7b5243d9",
+    "rhs": "1df1c82e7870cbf064fa8ecf3a6a507ab903944782c2f0a11317eefb14d0688f",
+    "sense": "9aa3dbd34922c1874ea20c69dc78b8fbf59680d3f5d04a5c97afcd825b816890",
+    "lb": "ece39b2b40c0eb731cccf129914a33bdbbde7685e404e5851b089b05e012f91e",
+    "ub": "87a7c61459117ab42187c3db1c316d2c068dc4d9a123bfdd8413de89ca9ba778",
+    "vtype": "a5827f322c242c493775af2c3d3367cb2df2f53b06907155bda6abcd2fec31d4",
+    "row_ids": "12619f33913912a83a361454ba7a899c5996cbca1a3486dbe2e7956c78cc6381",
+    "col_ids": "f901bf495276368724bc91daedc8b42b2adff9a318bf767b8ea9d32375942960",
+    "A": "d56e6cdeff322d7a54f717adb4e4ba0d24e530fd82920a843660e5ab9d923c31",
+    "compressed_formulation": "a1b07811c19c85bc43d09652d6739b068d92e91d0c43890ac74505f420d4382d",
+    "multi_obj": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78",
+    "multi_modelsense": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78"
+  },
+  "nrow": 52,
+  "ncol": 40,
+  "nnz": 132
+}

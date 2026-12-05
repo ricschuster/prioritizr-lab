@@ -30,3 +30,5 @@ tmp/
 
 # Benchmark datasets (downloaded, large; see bench/)
 bench/data/
+bench/lib/
+bench/cache/

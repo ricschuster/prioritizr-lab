@@ -1,8 +1,8 @@
 # 02 Benchmark and regression harness
 
-Status: draft for Richard's review; his answers of 2026-12-04 to the open
-questions are worked in (see "Decisions from review"). No harness code is
-written until this note is agreed.
+Status: agreed 2026-12-04 (Richard's answers are in "Decisions from
+review"). Levels 1 and 2 are built in `bench/`; "As built" at the end lists
+where the code departs from this note.
 
 Workstream 2 (`00_project_brief.md`) changes prioritizr for speed without
 changing results. This note designs the harness in `bench/` that checks
@@ -275,3 +275,107 @@ Richard's answers, 2026-12-04:
 4. **Speed-up bar**: left to Claude's judgement. Kept as non-overlapping
    runs with five repeats per version, with the reasoning and a
    baseline-against-itself noise floor (see "Timing").
+
+## As built (levels 1 and 2, 2026-12-04)
+
+Where `bench/` departs from the sections above, and why:
+
+- **Builds use `git archive`, not `git worktree`.** A worktree writes
+  metadata into `../prioritizr/.git`; an archive only reads the clone,
+  which stays read-only as CLAUDE.md asks. The archive skips the pkgdown
+  `docs/` folder.
+- **Checks run in a few worker processes per version, not one process per
+  scenario.** Loading prioritizr and its spatial dependencies costs about
+  7.5 s per process, which would have put level 1 near 20 minutes against
+  its 2 minute target. Each version gets `--jobs` workers (4 at level 1, 2 at
+  level 2), all running in parallel since checks are not timed; each worker
+  loads one build and saves each result as soon as it is done. Level 1 takes
+  about 2 minutes. Timing runs keep one fresh process per run, one at a
+  time, as above.
+- **Committed fingerprints are hashes only.** `bench/results/fingerprints/`
+  holds per-component SHA-256 hashes, enough to tell whether two versions
+  match. The full canonical problems, needed for the reordering test, are
+  cached in `bench/cache/` (git-ignored): Washington's are tens of MB.
+- **Prepared data is the prioritizrdata files themselves**, copied with
+  their SHA-256 recorded in `bench/data-manifest.csv`, plus the Tasmania
+  feature amounts per planning unit as a CSV for the `sf` and `data.frame`
+  column scenarios.
+- **The simulated zones scenarios use a cropped grid** (lower-left 70%,
+  46 planning units). On the full 10 x 10 grid with 3 zones, CBC did not
+  prove optimality at `gap = 0` within 10 minutes; cropped, it does in about
+  a second. Richard chose to keep CBC and shrink the problem.
+- **Washington is solved with a 1% gap**, Tasmania with 5% (below), level
+  1 at gap 0.
+  Neither CBC nor single-threaded Gurobi proved even plain min set on
+  Washington optimal at gap 0 within 10 minutes (both stopped at the time
+  limit, with or without locks); CBC at 1% reports optimal in 21 to 64 s,
+  within 0.5% of Gurobi's best bound-limited answer. Richard chose this over
+  shrinking Washington or switching it to Gurobi. CBC on one thread is
+  deterministic, so when the compiled problems are identical the objectives
+  must still agree within 1e-6; when they are only equivalent (reordered),
+  CBC may take another path, so the objectives need only agree within the
+  gap, and each solution is still checked against the baseline problem.
+- **Tasmania is solved with a 5% gap.** Gurobi and HiGHS stopped at the 10
+  minute limit at gap 0 on the unlocked min set (best 3057.0 and 3059.8),
+  and CBC stopped at the limit at 1%. At 5% CBC solves min set,
+  connectivity and boundary in under 3 s and min shortfall in about 250 s
+  (so `tas_min_shortfall` is checked but not timed); at 2%, boundary took
+  255 s and shortfall did not finish. Richard chose 5%. The comparison
+  rule is the one for Washington.
+- **Two check workers per version at most on this machine.** At level 2
+  each worker holds Washington and peaks at 2 to 3 GiB; with 4 workers per
+  version the session ran out of memory, and with 2 it bottomed out near
+  2.3 GiB free of 15.
+- **The Washington locks scenario caps its targets.** With urban cells
+  locked out, 20% targets are infeasible (4 features have less than 20% of
+  their amount outside them), so `wa_min_set_locked` caps each target at
+  90% of the amount outside the locked out cells.
+- **CBC is not seeded**: `add_cbc_solver()` has no seed argument. R's RNG
+  is seeded before building and solving.
+- **Peak memory is cumulative**: the high water mark after each stage, so
+  the `solve` peak includes the stages before it. Separate processes per
+  stage were not needed at levels 1 and 2.
+- **An independent review of the harness** (one agent, before the first
+  noise floor run) found ways a wrong change could pass. Fixed:
+  - the reordering test could pair up planning unit columns in a different
+    order and call the problems equivalent, though solutions would then be
+    read against the wrong units. Planning unit columns (the first
+    planning units x zones columns) may not move; if they would, the
+    verdict is different. The fingerprint also records the planning unit,
+    zone and feature counts and `obj_id`;
+  - solutions were not checked. Each candidate solution is now checked
+    against the baseline's compiled problem: variable bounds, every
+    constraint row that involves only planning unit variables, and the
+    objective value where all variables are planning unit variables;
+  - some brute-force oracles could not tell a right formulation from a
+    wrong one (the locks and the shortfall budget did not change the
+    optimum). The tiny data now locks in unit 3 and locks out unit 2, which
+    moves the min set optimum from 16.30 to 20.74, and min shortfall has its
+    own budget (10) that leaves targets unmet (optimum 0.539);
+  - in timing runs the solver was added after `compile()`, so the solver
+    copy reused the data `compile()` had cached on the problem with
+    `set_data()` and the timed `solve()` skipped that work. The solver copy
+    is now made first;
+  - failed timing runs were dropped silently; they now make the run FAIL
+    and are listed in the summary. A timing verdict is indicative when
+    either version has fewer than 5 finished runs. The data load stage is
+    reported but not compared, as it mostly measures disk cache;
+  - the check cache key now includes a hash of the bench code and the
+    solver time limit, and results with an error are not cached;
+  - a skipped solver (same error in both versions) no longer hides a
+    compiled problem that differs, and missing values no longer crash the
+    comparison.
+- **Infinite values compare exactly.** The first level 2 check run failed
+  `tas_importance_replacement` against itself: replacement importance is
+  `Inf` for a unit whose removal makes the problem infeasible, and
+  `Inf - Inf` is `NaN`. Infinities must now match exactly; the same fix
+  stops `Inf` passing against a finite value under the relative tolerance.
+- **Noise floor (`e128ed9f` against itself, 2026-12-04).** Level 1: 73 of
+  73 checks pass, about 2 minutes. Level 2: 18 of 18 checks pass and all
+  140 timing runs finish (about 2.5 hours in all). Of 70 compared timing
+  stages, 69 are within noise; `wa_min_set_locked` build came out
+  "slower" by 1.9% with no overlap, the false positive the non-overlap
+  rule allows (under 1% per comparison, so about one in 70). Run-to-run
+  spread is about 1 to 3% for solve and build, and peak memory varies by
+  a few MiB. A minimum effect size (for example 5%) alongside the
+  non-overlap rule would remove such flags; not added yet.
