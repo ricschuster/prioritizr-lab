@@ -1,0 +1,27 @@
+{
+  "prioritizr_sha": "80dd82a32434b98077329f8e44a4d55d2c2f4787",
+  "scenario": "sim_phylo_caterpillar",
+  "level": 1,
+  "hash": "f44f0fa79281def7bc01ac71551442077c1676bce952386d0e0566af1f4e1f37",
+  "components": {
+    "dims": "99ce53c15e44d359b6ead7eedbcdf67fbcb934dfe4e20eacc7c438afda46fc55",
+    "counts": "66245e3e8d2b3b1407e13617e7c392898c4db08d641ddb5807db7db5014e2ecb",
+    "obj_id": "5aaed99639671a51543d6a02a43bd32122c7b5160272af371ddca5676a3eda71",
+    "modelsense": "2e9dd62e6c23dec720ae7f3212b6effc03fc8ea08b315425358c683ba5ea32c7",
+    "obj": "d6197a7600632933c566ce44e6400eb5f6d7b786c70d5618d8c9c1c1f20891e0",
+    "rhs": "b19fcc166224643c478fc176e045b873a951defcd49a6c6005c30bfe6786e125",
+    "sense": "00e211b9a2cc56da912f003a9e2f9ac407b174dc0596e5db3382fbf3a5f0b1d6",
+    "lb": "1857c95e779b1efcb4b7e42661f774f75cd8a74d8285ce250d92d2d35c3fb403",
+    "ub": "ac65b4c9bc24c05a1ed6598d4d5d6c685e2f55056c1a8ae0713c14d5c23d96dd",
+    "vtype": "1ccbd79b315d5b3688afed51b3fd9dcfef2de2f7ffdb7fce429d9a9c97e9e375",
+    "row_ids": "721b3f22d94dbf93415431b51606cb98e3e14f287838e03bd6348813e1342f41",
+    "col_ids": "2919b284721dc7cecac8a106a1d6acd8a897696453406dc763e0a75940139e32",
+    "A": "c166b2f656edc72ddcb267403f49fc68e977ceafcf223da1fcb647577adc61d9",
+    "compressed_formulation": "a1b07811c19c85bc43d09652d6739b068d92e91d0c43890ac74505f420d4382d",
+    "multi_obj": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78",
+    "multi_modelsense": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78"
+  },
+  "nrow": 14,
+  "ncol": 103,
+  "nnz": 567
+}

@@ -1,0 +1,27 @@
+{
+  "prioritizr_sha": "80dd82a32434b98077329f8e44a4d55d2c2f4787",
+  "scenario": "bf_min_shortfall",
+  "level": 1,
+  "hash": "ef13d05e7265c966301e4b51cc7a3de8afb52970f3fd719b25628fe54bfbc42f",
+  "components": {
+    "dims": "3899ab66d38f37d43f761512d21c506cd01d831adae115981f753acc33cdc9a3",
+    "counts": "23c727a7327e0fb2cded061712b31ff3ba1b14e00229e0f8aff8b816d5794ea1",
+    "obj_id": "15bdab7940523dd7827a24358ca2edcf184b52600033644898d2897ec5671d52",
+    "modelsense": "cbc39483deea0d7f5dc0dd779afe7d0d39808730551e47b1e599efc9da3c66bd",
+    "obj": "e844701796f2dc920664ddabd95555d3be100625fb85c6ab4710ab4421c577f7",
+    "rhs": "55a13952e5e1617ab6e418e9582090dfe39a0cad8d0ea33e5b4548547d6694e7",
+    "sense": "bb23bfb6c46945cef6351c7aea62ac068bda8dad68fa3e3b9251d03c72f092be",
+    "lb": "ed01da157149df4c3b50a690e1e6ecda44a7ddecf5e1d6d2d0098ed956b5b763",
+    "ub": "f609738b1b1e13a4e185219a796d3094f48335924586e0eed9ae7c2858d701e2",
+    "vtype": "44104063c9b95d6db8fdfe785c29ca4ba075e37d3a2a12c82c25c9f71e19cdd3",
+    "row_ids": "245e33292319281ac835d9eaf7ff8f6a7040e121dbc590e7e107a2484404022f",
+    "col_ids": "f6499049dbd5bbc66a557d42deeb3f16cb5470254b1215bb8de955807e1b6ba6",
+    "A": "efdba9f548bc60fc4636ef091f025e22d54ac8ebb61b1c46885fec8c01a4455c",
+    "compressed_formulation": "a1b07811c19c85bc43d09652d6739b068d92e91d0c43890ac74505f420d4382d",
+    "multi_obj": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78",
+    "multi_modelsense": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78"
+  },
+  "nrow": 5,
+  "ncol": 20,
+  "nnz": 56
+}
