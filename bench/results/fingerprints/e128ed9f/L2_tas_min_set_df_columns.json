@@ -1,0 +1,27 @@
+{
+  "prioritizr_sha": "e128ed9f0019abfac9187a65116a06870fd11f89",
+  "scenario": "tas_min_set_df_columns",
+  "level": 2,
+  "hash": "6dc794d838cb257729d272f3675dde54fbbee321039c8368922b83d3389de60e",
+  "components": {
+    "dims": "138ef7c6a6e15455c6eced4ed84512cd5bfc3218d5f3fb04f610197696a05690",
+    "counts": "650f24b6f6c85e99370d51c8335a68a0c78a49a9575675ef4dfc942257a2dd54",
+    "obj_id": "ec64fbb36b902ec70eab0fbd6873945da30d4f1b48bd633e3e94bec5c3ebffbe",
+    "modelsense": "cbc39483deea0d7f5dc0dd779afe7d0d39808730551e47b1e599efc9da3c66bd",
+    "obj": "cbfab522b150ca97656eca27a4b902a2777335cd1db254cb644731c415f466bd",
+    "rhs": "fd7ed241727e749b9070d0068dc3f38c0a35d4634a9b133428ebaf1a186adbfb",
+    "sense": "465d71a50aebf07a5bdc5ac19b7bd0c34ca7302598ce4977b7aec9202b2027a7",
+    "lb": "fdd5760c953ed79a442268981742580e791bdc4e5495aa1979980e318950a316",
+    "ub": "7651dff395221e5e73c3d678468a95371b4cbbc6f3f3e2cbca018937714fccbb",
+    "vtype": "8d7ecfc4d078b2e5bad3da2921a2903d84bcc7397d6cf4ad6df3cff5eae26ec9",
+    "row_ids": "2e331c242af0f295135e01c824fe87a364c340cbc4b66c7ed806acfde1b7cd6b",
+    "col_ids": "c17abacca609d5e7e83325ddba678ab8da9edb30aba805c9eb088cf2b1d73cb9",
+    "A": "453593ee721a56c20bf53e01c6b7239e5fa3ac77660a6012aedab07f2aa25137",
+    "compressed_formulation": "a1b07811c19c85bc43d09652d6739b068d92e91d0c43890ac74505f420d4382d",
+    "multi_obj": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78",
+    "multi_modelsense": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78"
+  },
+  "nrow": 33,
+  "ncol": 1130,
+  "nnz": 8157
+}

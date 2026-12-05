@@ -1,0 +1,27 @@
+{
+  "prioritizr_sha": "e128ed9f0019abfac9187a65116a06870fd11f89",
+  "scenario": "sim_zones_small_connectivity_array",
+  "level": 1,
+  "hash": "41365af3a0e6ddb8852e5c0f6e24356832cfed16c3bc113e5f5ca07023227985",
+  "components": {
+    "dims": "95de97b2c81acd09449198b2e88568df4b4997078ce36815b74e285d7d199b24",
+    "counts": "1fcfc2805eabbe5879071696f7c0de5014efd53b21ac324af68d038e92c7bd0f",
+    "obj_id": "ec64fbb36b902ec70eab0fbd6873945da30d4f1b48bd633e3e94bec5c3ebffbe",
+    "modelsense": "cbc39483deea0d7f5dc0dd779afe7d0d39808730551e47b1e599efc9da3c66bd",
+    "obj": "b7c1e78b9caafe5d5815ab57d4526fdb66264188ae53fb0daf40789b75977260",
+    "rhs": "005b6e76660ecf469c952f2dff35a441e7d0eae1ddf3553d70a9bbbba769285b",
+    "sense": "10ae65684cab3e29b2dd5c36ec56d86be051df5da01bfd1f606a0c3c1dc356e8",
+    "lb": "1c7b847df9e2039a2225c53a1047f0e3eb0bd3daa4861e1a4aa995220278b49e",
+    "ub": "820e37d5342fbadf94fd38bc0e7b43d52fd73ce531546e19acaf42047fd509ad",
+    "vtype": "b19364cb49da024b8bc886db13bc59cb01e90781b3e1991af929d16bfe8d6636",
+    "row_ids": "4e5d65ccd452756878e1f5dd6dd9f6edd40d6daaa99a6c797df6ff746abe0a57",
+    "col_ids": "1c1e496ae0a4d2c78355390c6eefcf94b56521021dfbc0df34b32efc7c66c44e",
+    "A": "eb63594be2e55a88dcb673b150e423c4bd6188c4c55f18d0f86007a9fc434879",
+    "compressed_formulation": "a1b07811c19c85bc43d09652d6739b068d92e91d0c43890ac74505f420d4382d",
+    "multi_obj": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78",
+    "multi_modelsense": "4e8e17293471a5c2d0d910ce67973ba56279de291bb566d21e91b17997fdea78"
+  },
+  "nrow": 1393,
+  "ncol": 804,
+  "nnz": 3492
+}

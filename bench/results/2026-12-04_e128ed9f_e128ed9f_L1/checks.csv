@@ -1,0 +1,74 @@
+"scenario","solver","problem","problem_detail","objective_baseline","objective_candidate","objective","oracle","solution","values","result","note","wall_baseline","wall_candidate"
+"bf_min_set","cbc","identical","","16.3","16.3","match","match","same; candidate on baseline problem: ok (4 rows, objective)","","pass","",2.1,2.3
+"bf_min_set","highs","identical","","16.3","16.3","match","match","same; candidate on baseline problem: ok (4 rows, objective)","","pass","",2,2.3
+"bf_min_set","gurobi","identical","","16.3","16.3","match","match","same; candidate on baseline problem: ok (4 rows, objective)","","pass","",2.5,2.5
+"bf_min_set_locked","cbc","identical","","20.74","20.74","match","match","same; candidate on baseline problem: ok (4 rows, objective)","","pass","",2.2,2.3
+"bf_min_set_locked","highs","identical","","20.74","20.74","match","match","same; candidate on baseline problem: ok (4 rows, objective)","","pass","",1.3,1.4
+"bf_min_set_locked","gurobi","identical","","20.74","20.74","match","match","same; candidate on baseline problem: ok (4 rows, objective)","","pass","",1.2,1.3
+"bf_min_set_boundary","cbc","identical","","41.44","41.44","match","match","same; candidate on baseline problem: ok (4 rows)","","pass","",2.1,2.1
+"bf_min_set_boundary","highs","identical","","41.44","41.44","match","match","same; candidate on baseline problem: ok (4 rows)","","pass","",1.8,1.8
+"bf_min_set_boundary","gurobi","identical","","41.44","41.44","match","match","same; candidate on baseline problem: ok (4 rows)","","pass","",1.5,1.5
+"bf_max_utility","cbc","identical","","100.1","100.1","match","match","same; candidate on baseline problem: ok (1 rows)","","pass","",1.1,1.1
+"bf_max_utility","highs","identical","","100.1","100.1","match","match","same; candidate on baseline problem: ok (1 rows)","","pass","",1.1,1.1
+"bf_max_utility","gurobi","identical","","100.1","100.1","match","match","same; candidate on baseline problem: ok (1 rows)","","pass","",1,1.1
+"bf_min_shortfall","cbc","identical","","0.5389305989","0.5389305989","match","match","same; candidate on baseline problem: ok (1 rows)","","pass","",1,1
+"bf_min_shortfall","highs","identical","","0.5389305989","0.5389305989","match","match","same; candidate on baseline problem: ok (1 rows)","","pass","",1,1
+"bf_min_shortfall","gurobi","identical","","0.5389305989","0.5389305989","match","match","same; candidate on baseline problem: ok (1 rows)","","pass","",1,1
+"sim_min_set_raster","cbc","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",4.7,4.7
+"sim_min_set_raster","highs","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",7.7,7.6
+"sim_min_set_raster","gurobi","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",6.6,6.6
+"sim_min_set_locked","cbc","identical","","2254.195251","2254.195251","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",3.9,3.9
+"sim_min_set_locked","highs","identical","","2254.195251","2254.195251","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.6,1.7
+"sim_min_set_locked","gurobi","identical","","2254.195251","2254.195251","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.6,1.6
+"sim_min_set_boundary_raster","cbc","identical","","1978.963479","1978.963479","match","","same; candidate on baseline problem: ok (5 rows)","match","pass","",3.7,3.7
+"sim_min_set_boundary_raster","highs","identical","","1978.963479","1978.963479","match","","same; candidate on baseline problem: ok (5 rows)","match","pass","",18.7,18.8
+"sim_min_set_boundary_raster","gurobi","identical","","1978.963479","1978.963479","match","","same; candidate on baseline problem: ok (5 rows)","match","pass","",6,6
+"sim_min_set_boundary_sf","cbc","identical","","1781.197471","1781.197471","match","","same; candidate on baseline problem: ok (5 rows)","","pass","",12.5,12.7
+"sim_min_set_boundary_sf","highs","identical","","1781.197471","1781.197471","match","","same; candidate on baseline problem: ok (5 rows)","","pass","",18.4,18.2
+"sim_min_set_boundary_sf","gurobi","identical","","1781.197471","1781.197471","match","","same; candidate on baseline problem: ok (5 rows)","","pass","",13.2,13.6
+"sim_min_shortfall","cbc","identical","","0","0","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.3,1.2
+"sim_min_shortfall","highs","identical","","0","0","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.4,1.5
+"sim_min_shortfall","gurobi","identical","","0","0","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",2.2,1.9
+"sim_max_utility","cbc","identical","","82.12727113","82.12727113","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",5.9,5.9
+"sim_max_utility","highs","identical","","82.12727113","82.12727113","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.1,1.1
+"sim_max_utility","gurobi","identical","","82.12727113","82.12727113","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.5,1.5
+"sim_proportion","cbc","identical","","1931.581908","1931.581908","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.3,1.3
+"sim_proportion","highs","identical","","1931.581908","1931.581908","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.2,1.3
+"sim_proportion","gurobi","identical","","1931.581908","1931.581908","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.2,1.1
+"sim_semicontinuous","cbc","identical","","1949.52801","1949.52801","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.3,1.4
+"sim_semicontinuous","highs","identical","","1949.52801","1949.52801","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.3,1.3
+"sim_semicontinuous","gurobi","identical","","1949.52801","1949.52801","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",1.3,1.4
+"sim_connectivity","cbc","identical","","1748.655941","1748.655941","match","","same; candidate on baseline problem: ok (5 rows)","match","pass","",7.6,7.5
+"sim_connectivity","highs","identical","","1748.655941","1748.655941","match","","same; candidate on baseline problem: ok (5 rows)","match","pass","",6.5,6.6
+"sim_connectivity","gurobi","identical","","1748.655941","1748.655941","match","","same; candidate on baseline problem: ok (5 rows)","match","pass","",27.6,27.2
+"sim_zones_small","cbc","identical","","3006.557251","3006.557251","match","","same; candidate on baseline problem: ok (61 rows, objective)","","pass","",2.9,2.8
+"sim_zones_small","highs","identical","","3006.557251","3006.557251","match","","same; candidate on baseline problem: ok (61 rows, objective)","","pass","",2.9,2.8
+"sim_zones_small","gurobi","identical","","3006.557251","3006.557251","match","","same; candidate on baseline problem: ok (61 rows, objective)","","pass","",1.5,1.6
+"sim_zones_small_connectivity_array","cbc","identical","","3006.307251","3006.307251","match","","same; candidate on baseline problem: ok (61 rows)","","pass","",4.3,4.2
+"sim_zones_small_connectivity_array","highs","identical","","3006.307251","3006.307251","match","","same; candidate on baseline problem: ok (61 rows)","","pass","",7.1,7.3
+"sim_zones_small_connectivity_array","gurobi","identical","","3006.307251","3006.307251","match","","same; candidate on baseline problem: ok (61 rows)","","pass","",2.1,2.1
+"sim_phylo_div","cbc","identical","","5.361734108","5.361734108","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.3,1.4
+"sim_phylo_div","highs","identical","","5.361734108","5.361734108","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.5,1.4
+"sim_phylo_div","gurobi","identical","","5.361734108","5.361734108","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.3,1.3
+"sim_phylo_caterpillar","cbc","identical","","8","8","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.7,1.7
+"sim_phylo_caterpillar","highs","identical","","8","8","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.3,1.2
+"sim_phylo_caterpillar","gurobi","identical","","8","8","match","","same; candidate on baseline problem: ok (1 rows)","","pass","",1.4,1.4
+"sim_portfolio_cuts","cbc","identical","","1978.909729; 1985.699783; 1988.171082","1978.909729; 1985.699783; 1988.171082","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",5.6,5.6
+"sim_portfolio_cuts","highs","identical","","1978.909729; 1985.699783; 1988.171082","1978.909729; 1985.699783; 1988.171082","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",19.4,19.7
+"sim_portfolio_cuts","gurobi","identical","","1978.909729; 1985.699783; 1988.171082","1978.909729; 1985.699783; 1988.171082","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",16.9,17.2
+"sim_portfolio_shuffle","cbc","identical","","1978.909729; 1978.909729; 1978.909729","1978.909729; 1978.909729; 1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",5.3,5.3
+"sim_portfolio_shuffle","highs","identical","","1978.909729; 1978.909729; 1978.909729","1978.909729; 1978.909729; 1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",19.1,18.6
+"sim_portfolio_shuffle","gurobi","identical","","1978.909729; 1978.909729; 1978.909729","1978.909729; 1978.909729; 1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",11.1,11.3
+"sim_portfolio_gap","gurobi","identical","","1978.909729; 1979.594406; 1979.607254","1978.909729; 1979.594406; 1979.607254","match","","same; candidate on baseline problem: ok (5 rows, objective)","","pass","",36.8,36.6
+"sim_importance_replacement","cbc","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","match","pass","",12.6,12.6
+"sim_importance_replacement","highs","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","match","pass","",15.7,15.6
+"sim_importance_rare_richness","cbc","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","match","pass","",2.2,2.3
+"sim_importance_rare_richness","highs","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","match","pass","",4.7,4.6
+"sim_importance_rank","cbc","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","match","pass","",6.1,6.1
+"sim_importance_rank","highs","identical","","1978.909729","1978.909729","match","","same; candidate on baseline problem: ok (5 rows, objective)","match","pass","",7.1,7
+"sim_multi_wtd_sum","cbc","identical","","0.9061753547; 0.7086195583","0.9061753547; 0.7086195583","match","","same; candidate on baseline problem: ok (2 rows)","","pass","",1.9,1.9
+"sim_multi_wtd_sum","highs","identical","","0.9061753547; 0.7086195583","0.9061753547; 0.7086195583","match","","same; candidate on baseline problem: ok (2 rows)","","pass","",2.2,2.3
+"sim_multi_wtd_sum","gurobi","identical","","0.9061753547; 0.7086195583","0.9061753547; 0.7086195583","match","","same; candidate on baseline problem: ok (2 rows)","","pass","",1.6,1.7
+"sim_multi_hier","cbc","identical","","0.8634983784; 0.8083580484","0.8634983784; 0.8083580484","match","","same; candidate on baseline problem: ok (2 rows)","","pass","",2.3,2.3
+"sim_multi_hier","highs","identical","","0.8634983784; 0.8083580484","0.8634983784; 0.8083580484","match","","same; candidate on baseline problem: ok (2 rows)","","pass","",4.7,4.7
+"sim_multi_hier","gurobi","identical","","0.8635722726; 0.8083580484","0.8635722726; 0.8083580484","match","","same; candidate on baseline problem: ok (2 rows)","","pass","",1.5,1.4
