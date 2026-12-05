@@ -202,7 +202,13 @@ timing_table <- function(runs, n_repeats) {
 
 md_table <- function(df) {
   if (is.null(df) || !nrow(df)) return("(none)")
-  esc <- function(x) gsub("\\|", "\\\\|", gsub("\\s*\n\\s*", " ", as.character(x)))
+  # one space inside each pipe and no empty cells (markdownlint MD060);
+  # as.matrix() inside apply() pads numbers, hence trimws()
+  esc <- function(x) {
+    x <- trimws(gsub("\\|", "\\\\|", gsub("\\s*\n\\s*", " ", as.character(x))))
+    x[is.na(x) | !nzchar(x)] <- "-"
+    x
+  }
   c(
     paste0("| ", paste(names(df), collapse = " | "), " |"),
     paste0("|", paste(rep(" --- ", ncol(df)), collapse = "|"), "|"),
@@ -226,7 +232,7 @@ write_summary <- function(path, meta, checks, timing, timing_failures = NULL) {
     sprintf("# Bench run: %s against %s, level %s", meta$candidate_short,
             meta$baseline_short, meta$level),
     "",
-    sprintf("**Verdict: %s**", verdict),
+    sprintf("Verdict: **%s**", verdict),
     "",
     sprintf("- Baseline: `%s` (%s)", meta$baseline_sha, meta$baseline_ref),
     sprintf("- Candidate: `%s` (%s)", meta$candidate_sha, meta$candidate_ref),

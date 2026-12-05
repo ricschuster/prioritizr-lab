@@ -1,6 +1,6 @@
 # Bench run: e128ed9f against e128ed9f, level 2
 
-**Verdict: PASS**
+Verdict: **PASS**
 
 - Baseline: `e128ed9f0019abfac9187a65116a06870fd11f89` (e128ed9f)
 - Candidate: `e128ed9f0019abfac9187a65116a06870fd11f89` (e128ed9f)
@@ -19,24 +19,24 @@ solution with the same objective is not a failure.
 
 | scenario | solver | problem | objective | oracle | solution | values | result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| wa_min_set | cbc | identical | match |  | same; candidate on baseline problem: ok (396 rows, objective) |  | pass |
-| wa_min_set_locked | cbc | identical | match |  | same; candidate on baseline problem: ok (396 rows, objective) |  | pass |
-| wa_min_set_boundary | cbc | identical | match |  | same; candidate on baseline problem: ok (396 rows) |  | pass |
-| wa_min_shortfall | cbc | identical | match |  | same; candidate on baseline problem: ok (1 rows) |  | pass |
-| wa_max_utility | cbc | identical | match |  | same; candidate on baseline problem: ok (1 rows) |  | pass |
-| wa_rij_memory_true | cbc | identical | match |  | same; candidate on baseline problem: ok (396 rows, objective) |  | pass |
-| wa_rij_memory_false | cbc | identical | match |  | same; candidate on baseline problem: ok (396 rows, objective) |  | pass |
-| wa_importance_rare_richness | cbc | identical | match |  | same; candidate on baseline problem: ok (396 rows, objective) | match | pass |
-| tas_min_set_sf_raster | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) |  | pass |
-| tas_min_set_sf_columns | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) |  | pass |
-| tas_min_set_df_columns | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) |  | pass |
-| tas_min_set_locked | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) |  | pass |
-| tas_min_set_boundary | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows) |  | pass |
-| tas_connectivity | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows) |  | pass |
-| tas_min_shortfall | cbc | identical | match |  | same; candidate on baseline problem: ok (1 rows) |  | pass |
-| tas_portfolio_cuts | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) |  | pass |
-| tas_importance_replacement | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) | match | pass |
-| tas_importance_rank | cbc | identical | match |  | same; candidate on baseline problem: ok (33 rows, objective) | match | pass |
+| wa_min_set | cbc | identical | match | - | same; candidate on baseline problem: ok (396 rows, objective) | - | pass |
+| wa_min_set_locked | cbc | identical | match | - | same; candidate on baseline problem: ok (396 rows, objective) | - | pass |
+| wa_min_set_boundary | cbc | identical | match | - | same; candidate on baseline problem: ok (396 rows) | - | pass |
+| wa_min_shortfall | cbc | identical | match | - | same; candidate on baseline problem: ok (1 rows) | - | pass |
+| wa_max_utility | cbc | identical | match | - | same; candidate on baseline problem: ok (1 rows) | - | pass |
+| wa_rij_memory_true | cbc | identical | match | - | same; candidate on baseline problem: ok (396 rows, objective) | - | pass |
+| wa_rij_memory_false | cbc | identical | match | - | same; candidate on baseline problem: ok (396 rows, objective) | - | pass |
+| wa_importance_rare_richness | cbc | identical | match | - | same; candidate on baseline problem: ok (396 rows, objective) | match | pass |
+| tas_min_set_sf_raster | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | - | pass |
+| tas_min_set_sf_columns | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | - | pass |
+| tas_min_set_df_columns | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | - | pass |
+| tas_min_set_locked | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | - | pass |
+| tas_min_set_boundary | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows) | - | pass |
+| tas_connectivity | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows) | - | pass |
+| tas_min_shortfall | cbc | identical | match | - | same; candidate on baseline problem: ok (1 rows) | - | pass |
+| tas_portfolio_cuts | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | - | pass |
+| tas_importance_replacement | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | match | pass |
+| tas_importance_rank | cbc | identical | match | - | same; candidate on baseline problem: ok (33 rows, objective) | match | pass |
 
 ## Timing
 
