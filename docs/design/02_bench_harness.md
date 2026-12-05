@@ -416,8 +416,8 @@ Where `bench/` departs from the sections above, and why:
   two large problems are never in memory together.
 - **Memory, and the 200 m limit.** At 500 m one solve peaks at 5.3 GiB
   (min set) and 6.9 GiB (boundary), of which 1.1 GiB is reached by
-  `compile()`: the solve step itself adds about 4 GiB, which is worth a
-  look in workstream 2. The 200 m min set solve was killed for lack of
+  `compile()`: the solve step itself adds about 4 GiB, almost all inside
+  CBC (see `03_solve_memory.md`). The 200 m min set solve was killed for lack of
   memory at 14.4 GiB on this machine (15 GiB for WSL2); scaled from 500 m
   it needs about 30 GiB, the boundary scenario more. Level 4's 200 m
   scenarios therefore need a machine with 64 GiB or more (128 GiB to run
